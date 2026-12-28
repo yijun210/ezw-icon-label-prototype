@@ -83,6 +83,9 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 .on .l { opacity: 1; transform: translate(-50%, 0); transition-delay: calc(var(--d)*.35), calc(var(--d)*.2); }
 .sel .l { color: var(--accent); }
 .miss { color: var(--hint); }
+/* 標註用，不是產品樣式 */
+.mark .l.long, td .long, .hl { background: #fdf685; box-shadow: 0 0 0 2px #fdf685; border-radius: 1px; }
+.hl { display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; box-shadow: 0 0 0 1px #b8ab2e; }
 .color::after { content: ""; position: absolute; left: 50%; top: 76px; width: 60px; height: 4px; margin-left: -30px; border-radius: 4px; background: var(--primary); opacity: 0; transition: top var(--d) var(--e), width var(--d) var(--e), margin var(--d) var(--e), height var(--d) var(--e); }
 .color.sel::after { opacity: 1; }
 .on .color::after { top: 80px; }
@@ -157,6 +160,7 @@ td .go:hover { box-shadow: inset 0 0 0 2px var(--primary); }
     <div>文字 <span class="seg" data-k="on"><button data-v="0">關閉</button><button data-v="1">開啟</button></span></div>
     <div>語言 <span class="seg" data-k="lang"><button data-v="ja">日文</button><button data-v="en">英文</button><button data-v="zh">中文</button></span></div>
     <div>做法 <span class="seg" data-k="name"><button data-v="long">A 省略中間</button><button data-v="short">B 短名稱</button></span></div>
+    <div><span><i class="hl"></i>標註放不下的</span> <span class="seg" data-k="mark"><button data-v="0">關閉</button><button data-v="1">開啟</button></span></div>
     <button class="pill" id="slow" aria-pressed="false">慢動作</button>
     <button class="pill" id="full">全螢幕</button>
   </div>
@@ -185,6 +189,7 @@ const SHORT = [
   ['N03','bg',M,'Background','右側'], ['N04','prev',M,'Previous','右側'], ['N06','add',M,'Add page','右側'], ['N07','map','マップ','Preview','右側'],
   ['B15','float','フローティング',M,'工具箱選單','tool'], ['E02','strike',M,'Strikethrough','橡皮擦選單','eraser']
 ];
+const isLong = k => S.lang !== 'zh' && typeof k === 'string' && SHORT.some(r => r[1] === k && r[2 + LI()]); // 這個語言的原名放不下
 const POP = {
   tool: { cols: [5, 5], off: [440, 80, 80, 20, 105, 20], on: [532, 100, 84, 16, 87, 20], items: [
     ['定規','Ruler','直尺'],['分度器','Protractor','量角器'],['三角定規','Set square','三角板'],['コンパス','Compass','圓規'],['電卓','Calculator','計算機'],[M,M,'科學計算機'],['単位換算','Unit converter','單位換算'],['手書き数式','EZMath','EZMath'],['タイマー','Timer','倒數計時器'],['スコアボード','Scoreboard','記分板'],['ストップウォッチ','Stopwatch','碼表'],['抽選','Random draw','抽籤'],['チーム投稿','Team post','分割畫布'],['スクロールボード','Scroll','卷軸畫布'],'float',['スポットライト','Spotlight','聚光燈'],['ルーレット','Spinner','轉盤'],[M,M,'瀏覽器'],['AI Quiz','AI Quiz','Quiz'],['AI Lessons','AI Lessons','AI Lesson']], at: i => [i, 5] },
@@ -200,7 +205,7 @@ const SET = {
   zh: ['設定','一般','關閉','NFC感應啟動','顯示浮動圓點','Whiteboard mode','顯示畫布輔助線','顯示圖示名稱','浮水印設定']
 };
 const LINE = ['menu','rec','invite','present','paste','undo','redo','bg','prev','add','map'], COLOR = ['select','pen','eraser','text','insert','import','tool'];
-const S = { on: 1, lang: 'ja', name: 'long', tool: 'pen', open: '', er: 1, setting: false };
+const S = { mark: 1, on: 1, lang: 'ja', name: 'long', tool: 'pen', open: '', er: 1, setting: false };
 const LI = () => ['ja','en','zh'].indexOf(S.lang);
 const nameOf = x => {
   if (Array.isArray(x)) return x[LI()];
@@ -242,7 +247,7 @@ function render() {
   meas.font = `12px ${getComputedStyle(st).fontFamily}`;
   all('.bar .c').forEach(c => {
     const k = c.dataset.b, color = COLOR.includes(k), sel = color ? S.tool === k : S.open === k;
-    c.classList.toggle('sel', sel); label(c.children[1], nameOf(k), k === 'num' ? 108 : MAX); c.title = NAME[k][LI()]; c.setAttribute('aria-label', NAME[k][LI()]);
+    c.classList.toggle('sel', sel); label(c.children[1], nameOf(k), k === 'num' ? 108 : MAX); c.children[1].classList.toggle('long', isLong(k)); c.title = NAME[k][LI()]; c.setAttribute('aria-label', NAME[k][LI()]);
     if (k !== 'num') pos(c.children[0], (color ? COLOR : LINE).indexOf(k), (color ? 2 : 0) + (sel ? 1 : 0));
   });
   for (const [k, p] of Object.entries(POP)) {
@@ -254,7 +259,7 @@ function render() {
     all('.c', el).forEach((c, i) => {
       const sel = k === 'eraser' && S.er === i, x = p.items[i];
       Object.assign(c.style, { left: g[3] + i % cols * g[1] + 'px', top: g[4] + Math.floor(i / cols) * g[2] + 'px', width: g[1] + 'px', height: (S.on && k !== 'eraser' ? 68 : g[2]) + 'px' });
-      c.classList.toggle('sel', sel); pos(c.children[0], ...p.at(i, sel)); label(c.children[1], nameOf(x), MAX_POP);
+      c.classList.toggle('sel', sel); pos(c.children[0], ...p.at(i, sel)); label(c.children[1], nameOf(x), MAX_POP); c.children[1].classList.toggle('long', isLong(x));
       c.setAttribute('aria-label', nameOf(x) ?? '缺字串');
     });
   }
@@ -267,9 +272,10 @@ function render() {
   const t = SET[S.lang]; $('#dlg h2').textContent = t[0]; $('#dlg h3').textContent = t[1]; $('#cls').textContent = t[2]; $('#dlg').setAttribute('aria-label', t[0]);
   all('.rw').forEach((r, i) => { r.style.top = 154 + i * 84 + 'px'; r.children[0].innerHTML = t[3 + i] + (i === 2 ? '<small>Education</small>' : ''); });
   $('#sw i').classList.toggle('y', !!S.on); $('#sw').setAttribute('aria-checked', !!S.on);
-  all('.seg').forEach(s => all('button', s).forEach(b => { b.setAttribute('aria-pressed', String(S[s.dataset.k]) === b.dataset.v); if (s.dataset.k === 'name') b.disabled = !S.on || S.lang === 'zh'; }));
-  const cut = all('.bar .l.cut').length;
-  $('#note').textContent = !S.on ? '目前是關閉：和現在的產品一樣，只有圖示。' : S.lang === 'zh' ? '中文全部放得下，兩案看起來一樣。' : S.name === 'long' ? `A 案：工具列上有 ${cut} 個名稱省略中間。` : 'B 案：放不下的名稱改用短名稱。';
+  all('.seg').forEach(s => all('button', s).forEach(b => { b.setAttribute('aria-pressed', String(S[s.dataset.k]) === b.dataset.v); if (['name', 'mark'].includes(s.dataset.k)) b.disabled = !S.on || S.lang === 'zh'; }));
+  st.classList.toggle('mark', !!S.mark);
+  const cut = all('.bar .l.long').length, hint = S.mark ? `黃底是原名放不下的名稱，工具列上有 ${cut} 個` : `工具列上有 ${cut} 個原名放不下`;
+  $('#note').textContent = !S.on ? '目前是關閉：和現在的產品一樣，只有圖示。' : S.lang === 'zh' ? '中文全部放得下，兩案看起來一樣。' : S.name === 'long' ? `A 案：${hint}，省略中間。` : `B 案：${hint}，改用短名稱。`;
 }
 
 const VIEW = $('#view');
@@ -296,7 +302,7 @@ $('#stage').addEventListener('pointerdown', e => {
     grow.finished.catch(() => {}).then(() => box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: still ? 0 : 200 * slow }).finished).catch(() => {}).then(() => box.remove()); };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
 });
-all('.seg').forEach(s => s.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = s.dataset.k; S[k] = k === 'on' ? +b.dataset.v : b.dataset.v; render(); }));
+all('.seg').forEach(s => s.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = s.dataset.k; S[k] = k === 'on' || k === 'mark' ? +b.dataset.v : b.dataset.v; render(); }));
 $('#slow').addEventListener('click', e => { const v = $('#stage').classList.toggle('slow'); e.currentTarget.setAttribute('aria-pressed', v); });
 const full = v => { document.body.classList.toggle('full', v); fit(); };
 $('#full').addEventListener('click', () => { const r = VIEW.requestFullscreen?.(); r ? r.catch(() => full(true)) : full(true); });
@@ -304,11 +310,11 @@ addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (document.
 
 const pair = (a, b, lang, max) => {
   meas.font = lang === 'ja' ? '12px "Noto Sans JP", sans-serif' : '12px Roboto, sans-serif';
-  return `<span lang="${lang}">${a}</span>${b ? `<span class="ab"><i>A</i><span lang="${lang}">${middle(a, max)}</span></span><span class="ab"><i>B</i><span lang="${lang}">${b}</span></span>` : '<span class="ok">原名放得下</span>'}`;
+  return `<span lang="${lang}"${b ? ' class="long"' : ''}>${a}</span>${b ? `<span class="ab"><i>A</i><span lang="${lang}">${middle(a, max)}</span></span><span class="ab"><i>B</i><span lang="${lang}">${b}</span></span>` : '<span class="ok">原名放得下</span>'}`;
 };
 const table = () => { $('#tb').innerHTML = SHORT.map((r, i) => `<tr><td>${r[0]}</td><td>${pair(NAME[r[1]][0], r[2], 'ja', r[5] ? MAX_POP : MAX)}</td><td>${pair(NAME[r[1]][1], r[3], 'en', r[5] ? MAX_POP : MAX)}</td><td><button class="go" data-r="${i}" aria-label="在畫面上看 ${r[0]}">${r[4]}</button></td></tr>`).join(''); };
 const cntJ = SHORT.filter(r => r[2]).length, cntE = SHORT.filter(r => r[3]).length;
-$('#sum').textContent = `放不下的共 ${cntJ + cntE} 個：日文 ${cntJ} 個、英文 ${cntE} 個。短名稱是設計端先擬的，不是正式字串。點「位置」會在畫面上標出來。`;
+$('#sum').textContent = `黃底是放不下的名稱，共 ${cntJ + cntE} 個：日文 ${cntJ} 個、英文 ${cntE} 個。短名稱是設計端先擬的，不是正式字串。點「位置」會在畫面上標出來。`;
 $('#tb').addEventListener('click', e => {
   const b = e.target.closest('.go'); if (!b) return; const r = SHORT[b.dataset.r];
   S.on = 1; S.setting = false; if (S.lang === 'zh' || !r[2 + LI()]) S.lang = r[2] ? 'ja' : 'en';
