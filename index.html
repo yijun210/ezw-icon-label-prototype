@@ -60,8 +60,15 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 .i { position: absolute; left: 50%; top: 40px; width: 48px; height: 48px; margin: -24px; background: url(assets/icons.svg) 0 0 / 1280px 512px no-repeat; border-radius: 50%; transform: scale(1.25); transition-property: transform, top; transition-duration: var(--d); }
 .color .i { transform: scale(1.667); border-radius: 0; }
 .on .c .i { top: 31px; transform: none; }
-.c:not(.color):not(.sel):hover .i { background-color: rgba(0,0,0,.08); }
-.c:active .i { opacity: .6; }
+/* 狀態照元件 icon-btn：hover 是黑 10% 正圓，按下是同色漣漪；彩色主工具沒有 hover */
+@media (hover: hover) {
+  .bar .c:not(.color):not(.num):not(.sel):hover .i, #eraser .c:not(.sel):hover .i { background-color: rgba(0,0,0,.1); }
+  .pop:not(#eraser) .c:hover::before { background: rgba(0,0,0,.1); }
+}
+.pop:not(#eraser) .c::before { content: ""; position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; border-radius: 50%; transform: translate(-50%,-50%); }
+.on .pop:not(#eraser) .c::before { top: 24px; width: 60px; height: 60px; }
+.bar .c:not(.color):not(.num):active .i::after, .pop .c:active .i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgba(0,0,0,.1); animation: rip 200ms ease-out; }
+@keyframes rip { from { transform: scale(.4); } }
 .num .i { background: #f1f1f1; width: 108px; height: 40px; margin: -20px -54px; border-radius: 20px; transform: none; font: 24px/40px Roboto, sans-serif; text-align: center; }
 .l { position: absolute; left: 50%; top: 57px; max-width: 64px; transform: translate(-50%, 8px); opacity: 0; font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity calc(var(--d)*.5) linear, transform var(--d) var(--e); }
 .num .l { max-width: 108px; }
@@ -70,7 +77,7 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 .miss { color: var(--hint); }
 .color::after { content: ""; position: absolute; left: 50%; top: 76px; width: 60px; height: 4px; margin-left: -30px; border-radius: 4px; background: var(--primary); opacity: 0; transition: top var(--d) var(--e), width var(--d) var(--e), margin var(--d) var(--e), height var(--d) var(--e); }
 .color.sel::after { opacity: 1; }
-.on .color::after { top: 75px; width: 24px; height: 3px; margin-left: -12px; background: var(--accent); }
+.on .color::after { top: 80px; }
 
 .pop { position: absolute; background: #fff; border-radius: 16px; box-shadow: 0 5px 10px rgba(0,0,0,.1); opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity 160ms, transform 200ms var(--e), visibility 0s 160ms, left var(--d) var(--e), bottom var(--d) var(--e), width var(--d) var(--e), height var(--d) var(--e), border-radius var(--d); }
 .pop.open { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
@@ -88,11 +95,11 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 .on .tab { width: 250px; top: 8px; }
 .on .tab span { opacity: 1; width: auto; transition: opacity var(--d); }
 .tab.sel { color: var(--accent); }
-.tab.sel::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--primary); }
+.tab.sel::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; border-radius: 2px; background: var(--primary); }
 #menu { border-radius: 40px; }
 .on #menu { border-radius: 16px; }
 .mi { position: absolute; left: 10px; width: 60px; height: 60px; border-radius: 30px; text-align: left; transition: left var(--d) var(--e), top var(--d) var(--e), width var(--d) var(--e), height var(--d) var(--e), border-radius var(--d); }
-.mi:hover { background: rgba(0,0,0,.06); }
+@media (hover: hover) { .mi:hover { background: rgba(0,0,0,.1); } }
 .mi i { position: absolute; left: 6px; top: 6px; width: 48px; height: 48px; background: url(assets/icons.svg) no-repeat; background-size: 1280px 512px; transition: transform var(--d) var(--e), left var(--d) var(--e), top var(--d) var(--e); }
 .mi span { position: absolute; left: 44px; top: 8px; font-size: 16px; line-height: 24px; white-space: nowrap; opacity: 0; transition: opacity calc(var(--d)*.5) calc(var(--d)*.3); }
 .on .mi { left: 12px; height: 40px; border-radius: 8px; }
@@ -116,7 +123,7 @@ button.rw { background: #eef1fc; }
 #cls { position: absolute; left: 381px; top: 664px; width: 166px; height: 55px; border-radius: 28px; box-shadow: inset 0 0 0 2px var(--primary); color: var(--accent); font-size: 24px; }
 .hit { animation: hit 1.8s ease-out; border-radius: 12px; z-index: 2; }
 @keyframes hit { 0%, 70% { box-shadow: 0 0 0 4px #f08c00; } 100% { box-shadow: 0 0 0 4px transparent; } }
-@media (prefers-reduced-motion: reduce) { .stage *, .stage *::after { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .stage *, .stage *::before, .stage *::after { transition: none !important; animation: none !important; } }
 
 h2.t { margin: 0 0 4px; font-size: 22px; line-height: 1.3; }
 h2.t + p { margin: 0 0 12px; color: #4b5260; }
