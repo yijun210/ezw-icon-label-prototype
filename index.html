@@ -60,15 +60,23 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 .i { position: absolute; left: 50%; top: 40px; width: 48px; height: 48px; margin: -24px; background: url(assets/icons.svg) 0 0 / 1280px 512px no-repeat; border-radius: 50%; transform: scale(1.25); transition-property: transform, top; transition-duration: var(--d); }
 .color .i { transform: scale(1.667); border-radius: 0; }
 .on .c .i { top: 31px; transform: none; }
-/* 狀態照元件 icon-btn：hover 是黑 10% 正圓，按下是同色漣漪；彩色主工具沒有 hover */
+/* 狀態照元件 icon-btn：hover 是黑 10% 正圓，按下是從手指位置擴散的同色漣漪；彩色主工具原元件沒有按下樣式，沿用同一種 */
 @media (hover: hover) {
-  .bar .c:not(.color):not(.num):not(.sel):hover .i, #eraser .c:not(.sel):hover .i { background-color: rgba(0,0,0,.1); }
-  .pop:not(#eraser) .c:hover::before { background: rgba(0,0,0,.1); }
+  .bar .c:not(.color):not(.num):not(.sel):not(.press):hover .i, #eraser .c:not(.sel):not(.press):hover .i { background-color: rgba(0,0,0,.1); }
+  .pop:not(#eraser) .c:not(.press):hover::before { background: rgba(0,0,0,.1); }
 }
 .pop:not(#eraser) .c::before { content: ""; position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; border-radius: 50%; transform: translate(-50%,-50%); }
 .on .pop:not(#eraser) .c::before { top: 24px; width: 60px; height: 60px; }
-.bar .c:not(.color):not(.num):active .i::after, .pop .c:active .i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgba(0,0,0,.1); animation: rip 200ms ease-out; }
-@keyframes rip { from { transform: scale(.4); } }
+.rp { position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; border-radius: 50%; transform: translate(-50%,-50%); overflow: hidden; pointer-events: none; }
+.rp i { position: absolute; border-radius: 50%; background: rgba(0,0,0,.1); }
+.color .rp { width: 80px; height: 80px; }
+.on .bar .rp { top: 31px; width: 48px; height: 48px; }
+.on .bar .color .rp { width: 60px; height: 60px; }
+.c.num .rp, .on .bar .num .rp { width: 108px; height: 40px; border-radius: 20px; }
+.pop:not(#eraser) .c .rp { width: 72px; height: 72px; }
+.on .pop:not(#eraser) .c .rp { top: 24px; width: 60px; height: 60px; }
+.on #eraser .c .rp { top: 30px; }
+#menu .rp, #cls .rp { left: 0; top: 0; width: 100%; height: 100%; border-radius: inherit; transform: none; }
 .num .i { background: #f1f1f1; width: 108px; height: 40px; margin: -20px -54px; border-radius: 20px; transform: none; font: 24px/40px Roboto, sans-serif; text-align: center; }
 .l { position: absolute; left: 50%; top: 57px; max-width: 64px; transform: translate(-50%, 8px); opacity: 0; font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity calc(var(--d)*.5) linear, transform var(--d) var(--e); }
 .num .l { max-width: 108px; }
@@ -99,7 +107,7 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 #menu { border-radius: 40px; }
 .on #menu { border-radius: 16px; }
 .mi { position: absolute; left: 10px; width: 60px; height: 60px; border-radius: 30px; text-align: left; transition: left var(--d) var(--e), top var(--d) var(--e), width var(--d) var(--e), height var(--d) var(--e), border-radius var(--d); }
-@media (hover: hover) { .mi:hover { background: rgba(0,0,0,.1); } }
+@media (hover: hover) { .mi:not(.press):hover { background: rgba(0,0,0,.1); } }
 .mi i { position: absolute; left: 6px; top: 6px; width: 48px; height: 48px; background: url(assets/icons.svg) no-repeat; background-size: 1280px 512px; transition: transform var(--d) var(--e), left var(--d) var(--e), top var(--d) var(--e); }
 .mi span { position: absolute; left: 44px; top: 8px; font-size: 16px; line-height: 24px; white-space: nowrap; opacity: 0; transition: opacity calc(var(--d)*.5) calc(var(--d)*.3); }
 .on .mi { left: 12px; height: 40px; border-radius: 8px; }
@@ -275,6 +283,18 @@ $('#stage').addEventListener('click', e => {
   else if (b.dataset.p) { if (b.dataset.p === 'eraser' && b.dataset.i !== '2') S.er = +b.dataset.i; else S.open = ''; }
   else { const k = b.dataset.b; if (COLOR.includes(k)) { S.tool = k; S.open = POP[k] && S.open !== k ? k : ''; } else S.open = k === 'menu' && S.open !== k ? k : ''; }
   render();
+});
+$('#stage').addEventListener('pointerdown', e => {
+  const b = e.target.closest('.c, .mi, #cls'); if (!b || e.button) return;
+  const box = document.createElement('span'), dot = document.createElement('i'); box.className = 'rp'; box.append(dot); b.append(box); b.classList.add('press');
+  const q = box.getBoundingClientRect(), k = q.width / box.offsetWidth, w = box.offsetWidth, h = box.offsetHeight;
+  const x = Math.min(w, Math.max(0, (e.clientX - q.left) / k)), y = Math.min(h, Math.max(0, (e.clientY - q.top) / k)), R = Math.hypot(Math.max(x, w - x), Math.max(y, h - y));
+  Object.assign(dot.style, { left: x - R + 'px', top: y - R + 'px', width: 2 * R + 'px', height: 2 * R + 'px' });
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches, slow = $('#stage').classList.contains('slow') ? 5 : 1;
+  const grow = dot.animate([{ transform: 'scale(.2)' }, { transform: 'none' }], { duration: still ? 0 : 300 * slow, easing: 'cubic-bezier(.2,.7,.2,1)' });
+  const up = () => { removeEventListener('pointerup', up); removeEventListener('pointercancel', up); b.classList.remove('press');
+    grow.finished.catch(() => {}).then(() => box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: still ? 0 : 200 * slow }).finished).catch(() => {}).then(() => box.remove()); };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up);
 });
 all('.seg').forEach(s => s.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = s.dataset.k; S[k] = k === 'on' ? +b.dataset.v : b.dataset.v; render(); }));
 $('#slow').addEventListener('click', e => { const v = $('#stage').classList.toggle('slow'); e.currentTarget.setAttribute('aria-pressed', v); });
