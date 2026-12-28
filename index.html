@@ -225,12 +225,12 @@ const MAX = 64, MAX_POP = 96;
 function middle(t, max) {
   const w = x => meas.measureText(x).width;
   if (w(t) <= max) return t;
-  const a = [...t];
+  const a = [...t], dots = meas.font.includes('Noto') ? '...' : '…'; // 中日文字型的「…」在字高中間，改用貼底的三個點
   for (let keep = a.length - 1; keep > 1; keep--) {
-    const h = Math.ceil(keep / 2), v = a.slice(0, h).join('').trimEnd() + '…' + a.slice(a.length - keep + h).join('').trimStart();
+    const h = Math.ceil(keep / 2), v = a.slice(0, h).join('').trimEnd() + dots + a.slice(a.length - keep + h).join('').trimStart();
     if (w(v) <= max) return v;
   }
-  return a[0] + '…';
+  return a[0] + dots;
 }
 function label(el, t, max) {
   const v = t == null ? '（缺字串）' : max ? middle(t, max) : t;
