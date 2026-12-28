@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EZWrite 6 工具列文字開關</title>
+<meta name="claude:search" content="可點擊的電子白板工具列原型。可以開關按鈕下方的文字、切換日文英文中文，並比較長名稱的兩種做法：省略中間，或改用短名稱，也能從選單進設定頁打開開關。下方表格列出兩種做法的對照，點一列就會在畫面上標出那顆按鈕。">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Roboto:wght@400;500&display=swap">
+<style>
+:root { color-scheme: light; --accent: #3e5ec7; --primary: #4a6ee4; --text: #595959; --hint: #6a6a6a; --sep: #cdcdcd; --canvas: #d9d9d9; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: #eceef2; color: #1f2328; font: 16px/1.55 "Noto Sans TC", "PingFang TC", sans-serif; overflow-x: clip; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+button:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.wrap { max-width: 1440px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { margin: 0; font-size: clamp(24px, 3vw, 32px); line-height: 1.2; font-weight: 700; }
+.wrap > p { margin: 8px 0 16px; color: #4b5260; max-width: 90ch; }
+.ctl { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-bottom: 14px; align-items: center; }
+.ctl > div { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #4b5260; }
+.seg { display: flex; background: #dde0e7; border-radius: 999px; padding: 3px; }
+.seg button { padding: 0 16px; min-height: 40px; border-radius: 999px; font-size: 15px; color: #4b5260; white-space: nowrap; }
+.seg button[aria-pressed=true] { background: #fff; color: #1f2328; font-weight: 500; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.seg button:disabled { opacity: .45; cursor: default; }
+.pill { min-height: 44px; padding: 0 16px; border-radius: 999px; background: #fff; font-size: 15px; box-shadow: inset 0 0 0 1px #cfd3dc; }
+.pill[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--primary); color: var(--accent); }
+.view { position: relative; aspect-ratio: 16/9; overflow: hidden; border-radius: 12px; background: var(--canvas); box-shadow: 0 6px 24px rgba(20,30,60,.14); }
+.view:fullscreen, body.full .view { border-radius: 0; aspect-ratio: auto; }
+body.full .view { position: fixed; inset: 0; z-index: 9; }
+.stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; background: var(--canvas); color: var(--text); font-family: Roboto, "Noto Sans TC", sans-serif; user-select: none; }
+.stage[data-lang=ja] { font-family: "Noto Sans JP", sans-serif; }
+.stage[data-lang=zh] { font-family: "Noto Sans TC", sans-serif; }
+.wrap > #note { margin: 0 0 10px; font-weight: 500; color: #1f2328; }
+.wrap > .sm { margin: 10px 0 28px; font-size: 14px; }
+
+/* 產品畫面：尺寸取自 Figma */
+.stage { --d: 260ms; --e: cubic-bezier(.2,.7,.2,1); }
+.stage.slow { --d: 1400ms; }
+.stage * { transition: 0s var(--e); }
+.bar { position: absolute; top: 980px; height: 80px; border-radius: 999px; background: #fff; box-shadow: 0 5px 10px rgba(0,0,0,.1); display: flex; gap: 4px; padding: 0 16px; transition-duration: var(--d); transition-property: top, height, padding, gap; }
+.left { position: absolute; left: 16px; top: 0; display: flex; gap: 8px; }
+.left .bar { position: relative; }
+#paste { padding: 0 10px; }
+#main { left: 959px; transform: translateX(-50%); padding: 0 24px; }
+#right { right: 18px; }
+.on .bar { top: 976px; height: 84px; gap: 0; padding: 0 16px; }
+.on #paste { padding: 0 12px; }
+.on #main { padding: 0 16px; }
+.c { position: relative; flex: none; width: 60px; height: 100%; transition-property: width; transition-duration: var(--d); }
+.c.color { width: 80px; }
+.c.num { width: 108px; }
+.on .c { width: 72px; }
+.on .c.num { width: 108px; }
+.dv { position: relative; flex: none; width: 25px; transition-property: width; transition-duration: var(--d); }
+.on .dv { width: 9px; }
+.dv::after { content: ""; position: absolute; left: 50%; top: 15px; width: 1px; height: 50px; background: var(--sep); transition: top var(--d) var(--e), height var(--d) var(--e); }
+.on .dv::after { top: 22px; height: 40px; }
+.i { position: absolute; left: 50%; top: 40px; width: 48px; height: 48px; margin: -24px; background: url(assets/icons.svg) 0 0 / 1280px 512px no-repeat; border-radius: 50%; transform: scale(1.25); transition-property: transform, top; transition-duration: var(--d); }
+.color .i { transform: scale(1.667); border-radius: 0; }
+.on .c .i { top: 31px; transform: none; }
+.c:not(.color):not(.sel):hover .i { background-color: rgba(0,0,0,.08); }
+.c:active .i { opacity: .6; }
+.num .i { background: #f1f1f1; width: 108px; height: 40px; margin: -20px -54px; border-radius: 20px; transform: none; font: 24px/40px Roboto, sans-serif; text-align: center; }
+.l { position: absolute; left: 50%; top: 57px; max-width: 64px; transform: translate(-50%, 8px); opacity: 0; font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity calc(var(--d)*.5) linear, transform var(--d) var(--e); }
+.num .l { max-width: 108px; }
+.on .l { opacity: 1; transform: translate(-50%, 0); transition-delay: calc(var(--d)*.35), calc(var(--d)*.2); }
+.sel .l { color: var(--accent); }
+.miss { color: var(--hint); }
+.color::after { content: ""; position: absolute; left: 50%; top: 76px; width: 60px; height: 4px; margin-left: -30px; border-radius: 4px; background: var(--primary); opacity: 0; transition: top var(--d) var(--e), width var(--d) var(--e), margin var(--d) var(--e), height var(--d) var(--e); }
+.color.sel::after { opacity: 1; }
+.on .color::after { top: 75px; width: 24px; height: 3px; margin-left: -12px; background: var(--accent); }
+
+.pop { position: absolute; background: #fff; border-radius: 16px; box-shadow: 0 5px 10px rgba(0,0,0,.1); opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity 160ms, transform 200ms var(--e), visibility 0s 160ms, left var(--d) var(--e), bottom var(--d) var(--e), width var(--d) var(--e), height var(--d) var(--e), border-radius var(--d); }
+.pop.open { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.pop .c { position: absolute; transition-property: left, top, width, height; }
+.pop .i, .on .pop .c .i { top: 50%; transform: none; }
+.pop .i { border-radius: 0; }
+.on .pop .c .i { top: 24px; }
+.pop .l { top: 52px; max-width: 96px; }
+#eraser .i { transform: scale(1.25); border-radius: 50%; }
+.on #eraser .c .i { top: 30px; transform: scale(1.25); }
+#eraser .l { top: 62px; }
+.tab { position: absolute; top: 24px; height: 60px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; width: 60px; transition: left var(--d) var(--e), width var(--d) var(--e), top var(--d) var(--e); }
+.tab i { flex: none; width: 40px; height: 40px; background: url(assets/icons.svg) no-repeat; background-size: 1280px 512px; }
+.tab span { opacity: 0; width: 0; overflow: hidden; white-space: nowrap; }
+.on .tab { width: 250px; top: 8px; }
+.on .tab span { opacity: 1; width: auto; transition: opacity var(--d); }
+.tab.sel { color: var(--accent); }
+.tab.sel::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--primary); }
+#menu { border-radius: 40px; }
+.on #menu { border-radius: 16px; }
+.mi { position: absolute; left: 10px; width: 60px; height: 60px; border-radius: 30px; text-align: left; transition: left var(--d) var(--e), top var(--d) var(--e), width var(--d) var(--e), height var(--d) var(--e), border-radius var(--d); }
+.mi:hover { background: rgba(0,0,0,.06); }
+.mi i { position: absolute; left: 6px; top: 6px; width: 48px; height: 48px; background: url(assets/icons.svg) no-repeat; background-size: 1280px 512px; transition: transform var(--d) var(--e), left var(--d) var(--e), top var(--d) var(--e); }
+.mi span { position: absolute; left: 44px; top: 8px; font-size: 16px; line-height: 24px; white-space: nowrap; opacity: 0; transition: opacity calc(var(--d)*.5) calc(var(--d)*.3); }
+.on .mi { left: 12px; height: 40px; border-radius: 8px; }
+.on .mi i { left: -4px; top: -4px; transform: scale(.6); }
+.on .mi span { opacity: 1; }
+
+#scrim { position: absolute; inset: 0; background: rgba(0,0,0,.3); opacity: 0; visibility: hidden; transition: opacity 160ms, visibility 0s 160ms; }
+.setting #scrim { opacity: 1; visibility: visible; transition-delay: 0s; }
+.setting .bar { pointer-events: none; }
+#dlg { position: absolute; left: 496px; top: 130px; width: 928px; height: 752px; border-radius: 16px; background: #fff; box-shadow: 0 5px 10px rgba(0,0,0,.2); opacity: 0; visibility: hidden; transform: scale(.98); transition: opacity 160ms, transform 200ms var(--e), visibility 0s 160ms; }
+.setting #dlg { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+#dlg h2 { margin: 0; height: 103px; line-height: 104px; text-align: center; font-size: 24px; font-weight: 400; border-bottom: 1px solid #d2d9f5; }
+#dlg h3 { position: absolute; left: 64px; top: 123px; margin: 0; font-size: 18px; line-height: 22px; font-weight: 400; color: var(--accent); }
+.rw { position: absolute; left: 48px; width: 832px; height: 72px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; font-size: 18px; line-height: 26px; text-align: left; border-radius: 8px; }
+.rw small { display: block; color: var(--accent); font: 18px/24px Roboto, sans-serif; }
+button.rw { background: #eef1fc; }
+.sw { width: 72px; height: 32px; border-radius: 16px; background: #e4e4e4; position: relative; transition: background 160ms; }
+.sw::after { content: ""; position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: var(--text); transition: transform 200ms var(--e), background 160ms; }
+.sw.y { background: #d2dbf8; }
+.sw.y::after { background: var(--primary); transform: translateX(40px); }
+#cls { position: absolute; left: 381px; top: 664px; width: 166px; height: 55px; border-radius: 28px; box-shadow: inset 0 0 0 2px var(--primary); color: var(--accent); font-size: 24px; }
+.hit { animation: hit 1.8s ease-out; border-radius: 12px; z-index: 2; }
+@keyframes hit { 0%, 70% { box-shadow: 0 0 0 4px #f08c00; } 100% { box-shadow: 0 0 0 4px transparent; } }
+@media (prefers-reduced-motion: reduce) { .stage *, .stage *::after { transition: none !important; } }
+
+h2.t { margin: 0 0 4px; font-size: 22px; line-height: 1.3; }
+h2.t + p { margin: 0 0 12px; color: #4b5260; }
+table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid #e2e5ea; font-weight: 400; }
+thead th { font-weight: 500; font-size: 14px; color: #4b5260; }
+tr:last-child td { border-bottom: 0; }
+td b { color: var(--accent); font-weight: 500; }
+td .ok { display: block; color: #6b7280; font-size: 14px; }
+.ab { display: flex; gap: 8px; margin-top: 2px; }
+.ab i { flex: none; width: 1em; font-style: normal; font-weight: 500; color: #6b7280; }
+td s { text-decoration: none; }
+td .go { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 999px; box-shadow: inset 0 0 0 1px #cfd3dc; font-size: 14px; white-space: nowrap; }
+td .go:hover { box-shadow: inset 0 0 0 2px var(--primary); }
+@media (max-width: 640px) { th, td { padding: 10px 8px; font-size: 14px; } th:first-child, td:first-child { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>工具列新增圖示文字</h1>
+  <p>圖示下方可以顯示名稱，在設定裡開關。有些原名太長、一行放不下，有兩種做法：A 案用原名、省略中間；B 案用短名稱。請切換比較後選一種。</p>
+  <div class="ctl">
+    <div>文字 <span class="seg" data-k="on"><button data-v="0">關閉</button><button data-v="1">開啟</button></span></div>
+    <div>語言 <span class="seg" data-k="lang"><button data-v="ja">日文</button><button data-v="en">英文</button><button data-v="zh">中文</button></span></div>
+    <div>做法 <span class="seg" data-k="name"><button data-v="long">A 省略中間</button><button data-v="short">B 短名稱</button></span></div>
+    <button class="pill" id="slow" aria-pressed="false">慢動作</button>
+    <button class="pill" id="full">全螢幕</button>
+  </div>
+  <p id="note" aria-live="polite"></p>
+  <div class="view" id="view"><div class="stage" id="stage"></div></div>
+  <p class="sm">「（缺字串）」是字串表還沒有的名稱。設定頁的日文、英文是暫譯。其他沒有選單的按鈕只示範點按效果。</p>
+  <h2 class="t">兩案對照</h2>
+  <p id="sum"></p>
+  <table><thead><tr><th>ID</th><th>日文</th><th>英文</th><th>位置</th></tr></thead><tbody id="tb"></tbody></table>
+</div>
+<script>
+{
+const $ = s => document.querySelector(s), all = (s, r = document) => [...r.querySelectorAll(s)];
+const M = null; // 字串表沒有
+// 名稱：[日文, 英文, 中文]
+const NAME = {
+  menu: ['メニュー','Menu','選單'], rec: ['画面録画','Recording','錄影'], invite: ['クラウドホワイトボード','Create cloud whiteboard','邀請成員'], present: ['プレゼンモード','Presentation mode','簡報模式'], paste: ['貼り付け','Paste','貼上'],
+  select: ['選択','Select','選取'], pen: ['ペン','Pen','畫筆'], eraser: ['消しゴム','Eraser','橡皮擦'], text: ['テキスト','Text','文字框'], insert: ['オブジェクト挿入','Insert objects','插入物件'], import: ['ファイル読み込み','Import files','匯入檔案'], tool: ['ツールボックス','Toolbox','工具箱'],
+  undo: ['元に戻す','Undo','復原'], redo: ['やり直す','Redo','重做'], bg: ['背景変更','Change background','背景色'], prev: ['前のページ','Previous page','上一頁'], num: ['ページ管理','Edit pages','頁面預覽'], add: ['ページ追加','Add new page','新增一頁'], map: ['ページマップ','Preview canvas','預覽縮圖'],
+  float: ['フローティングノート','Floating notes','透明畫布'], strike: ['ストローク消去','Strikethrough eraser','碰擦']
+};
+// 要確認的短版：[ID, 按鈕, 日文短版, 英文短版, 位置, 要打開的選單]
+const SHORT = [
+  ['T05','insert','挿入','Insert','主工具列'], ['T06','import','読み込み',M,'主工具列'], ['T07','tool','ツール',M,'主工具列'],
+  ['M08','invite','クラウド','Cloud','左側'], ['M09','present','プレゼン','Present','左側'],
+  ['N03','bg',M,'Background','右側'], ['N04','prev',M,'Previous','右側'], ['N06','add',M,'Add page','右側'], ['N07','map','マップ','Preview','右側'],
+  ['B15','float','フローティング',M,'工具箱選單','tool'], ['E02','strike',M,'Strikethrough','橡皮擦選單','eraser']
+];
+const POP = {
+  tool: { cols: [5, 5], off: [440, 80, 80, 20, 105, 20], on: [532, 100, 84, 16, 87, 20], items: [
+    ['定規','Ruler','直尺'],['分度器','Protractor','量角器'],['三角定規','Set square','三角板'],['コンパス','Compass','圓規'],['電卓','Calculator','計算機'],[M,M,'科學計算機'],['単位換算','Unit converter','單位換算'],['手書き数式','EZMath','EZMath'],['タイマー','Timer','倒數計時器'],['スコアボード','Scoreboard','記分板'],['ストップウォッチ','Stopwatch','碼表'],['抽選','Random draw','抽籤'],['チーム投稿','Team post','分割畫布'],['スクロールボード','Scroll','卷軸畫布'],'float',['スポットライト','Spotlight','聚光燈'],['ルーレット','Spinner','轉盤'],[M,M,'瀏覽器'],['AI Quiz','AI Quiz','Quiz'],['AI Lessons','AI Lessons','AI Lesson']], at: i => [i, 5] },
+  insert: { cols: [5, 6], off: [416, 80, 80, 8, 8, 8], on: [632, 100, 84, 16, 20, 20], items: [['付箋','Sticky notes','便利貼'],['図形','Shapes','幾何圖形'],['2D ライブラリ','2D image library','圖庫'],['3D ライブラリ','3D image library','3D物件'],['テンプレート','Templates','樣板'],['目隠しツール','Reveal tool','遮罩']], at: i => [i, 6] },
+  import: { cols: [5, 5], off: [432, 80, 72, 16, 12, 12], on: [532, 100, 84, 16, 20, 20], items: [['カメラ','Camera','相機'],['画像','Image','圖片'],['PDF','PDF','文件'],['ボードファイル','Whiteboard','IWB'],['動画','Video','影片'],['音声','Sound','音訊'],['3D モデル','3D model','3D物件'],['H5P','H5P','H5P'],['Webリンク','URL','連結'],['YouTube','YouTube','Youtube'],['Google スライド','Google Slides','Google slides']], at: i => [i + 6, 6] },
+  eraser: { cols: [3, 3], off: [220, 68, 68, 8, 8, 8], on: [332, 100, 78, 16, 14, 20], items: ['strike',['部分消去','Finger eraser','部分擦拭'],['すべて消去','Erase all','全部清除']], at: (i, sel) => [2 + i + (sel ? 3 : 0), 7] }
+};
+const TABS = [[M,'All','所有小工具'],[M,'Customized','客製小工具']];
+const MENU = [[M,M,M],['設定','Settings','設定'],['書き出し','Export','匯出/分享'],['ファイルを開く','Open files','開啟白板'],['新規ホワイトボード','New whiteboard','開新白板'],['終了','Exit','離開']];
+const SET = {
+  ja: ['設定','一般','閉じる','NFCで起動','フローティングドットを表示','ホワイトボードモード','キャンバスの補助線を表示','アイコン名を表示','透かし設定'],
+  en: ['Settings','General','Close','Launch by NFC','Show floating dot','Whiteboard mode','Show canvas guides','Show icon names','Watermark settings'],
+  zh: ['設定','一般','關閉','NFC感應啟動','顯示浮動圓點','Whiteboard mode','顯示畫布輔助線','顯示圖示名稱','浮水印設定']
+};
+const LINE = ['menu','rec','invite','present','paste','undo','redo','bg','prev','add','map'], COLOR = ['select','pen','eraser','text','insert','import','tool'];
+const S = { on: 1, lang: 'ja', name: 'long', tool: 'pen', open: '', er: 1, setting: false };
+const LI = () => ['ja','en','zh'].indexOf(S.lang);
+const nameOf = x => {
+  if (Array.isArray(x)) return x[LI()];
+  if (S.name === 'short' && S.lang !== 'zh') { const r = SHORT.find(r => r[1] === x), v = r && r[2 + LI()]; if (v) return v; }
+  return NAME[x][LI()];
+};
+const pos = (el, c, r, pad = 8) => { el.style.backgroundPosition = `${-c * 64 - pad}px ${-r * 64 - pad}px`; };
+const cell = (k, cls = '') => `<button class="c ${cls}" data-b="${k}"><span class="i">${k === 'num' ? '1/1' : ''}</span><span class="l"></span></button>`, dv = '<span class="dv"></span>';
+const cells = (s, cls) => s.split(' ').map(k => k === '|' ? dv : cell(k, k === 'num' ? 'num' : cls)).join('');
+
+$('#stage').innerHTML = `<div id="scrim"></div>
+<div class="left"><div class="bar">${cells('menu | rec invite present')}</div><div class="bar" id="paste">${cell('paste')}</div></div>
+<div class="bar" id="main">${cells(COLOR.join(' '), 'color')}</div>
+<div class="bar" id="right">${cells('undo redo bg prev num add | map')}</div>
+<div class="pop" id="menu">${MENU.map((_, i) => `<button class="mi" data-m="${i}"><i></i><span></span></button>`).join('')}</div>
+${Object.entries(POP).map(([k, p]) => `<div class="pop" id="${k}">${k === 'tool' ? TABS.map((_, i) => `<span class="tab ${i ? '' : 'sel'}"><i></i><span></span></span>`).join('') : ''}${p.items.map((x, i) => `<button class="c" data-p="${k}" data-i="${i}"${typeof x === 'string' ? ` data-b="${x}"` : ''}><span class="i"></span><span class="l"></span></button>`).join('')}</div>`).join('')}
+<div id="dlg" role="dialog" aria-modal="true"><h2></h2><h3></h3>${[0,1,2,3,4,5].map(i => i === 4 ? '<button class="rw" id="sw" role="switch"><span></span><i class="sw"></i></button>' : `<div class="rw"><span></span>${[0,1,3].includes(i) ? `<i class="sw ${i < 2 ? 'y' : ''}"></i>` : ''}</div>`).join('')}<button id="cls"></button></div>`;
+const meas = document.createElement('canvas').getContext('2d');
+
+// 一行放不下時省略中間、保留頭尾；max 是文字最長寬度
+const MAX = 64, MAX_POP = 96;
+function middle(t, max) {
+  const w = x => meas.measureText(x).width;
+  if (w(t) <= max) return t;
+  const a = [...t];
+  for (let keep = a.length - 1; keep > 1; keep--) {
+    const h = Math.ceil(keep / 2), v = a.slice(0, h).join('').trimEnd() + '…' + a.slice(a.length - keep + h).join('').trimStart();
+    if (w(v) <= max) return v;
+  }
+  return a[0] + '…';
+}
+function label(el, t, max) {
+  const v = t == null ? '（缺字串）' : max ? middle(t, max) : t;
+  el.textContent = v; el.classList.toggle('miss', t == null); el.classList.toggle('cut', t != null && v !== t);
+}
+function render() {
+  const st = $('#stage'), n = S.on ? 'on' : 'off';
+  st.dataset.lang = S.lang; st.classList.toggle('on', !!S.on); st.classList.toggle('setting', S.setting);
+  meas.font = `12px ${getComputedStyle(st).fontFamily}`;
+  all('.bar .c').forEach(c => {
+    const k = c.dataset.b, color = COLOR.includes(k), sel = color ? S.tool === k : S.open === k;
+    c.classList.toggle('sel', sel); label(c.children[1], nameOf(k), k === 'num' ? 108 : MAX); c.title = NAME[k][LI()]; c.setAttribute('aria-label', NAME[k][LI()]);
+    if (k !== 'num') pos(c.children[0], (color ? COLOR : LINE).indexOf(k), (color ? 2 : 0) + (sel ? 1 : 0));
+  });
+  for (const [k, p] of Object.entries(POP)) {
+    const el = $('#' + k), g = p[n], cols = p.cols[S.on], rows = Math.ceil(p.items.length / cols), i0 = COLOR.indexOf(k);
+    const H = g[4] + rows * g[2] + g[5] - (S.on && k !== 'eraser' ? 16 : 0);
+    const cx = S.on ? 691 + 16 + i0 * 72 + 36 : 643 + 24 + i0 * 84 + 40;
+    Object.assign(el.style, { width: g[0] + 'px', height: H + 'px', left: cx - g[0] / 2 + 'px', bottom: (S.on ? 124 : 116) + 'px' });
+    el.classList.toggle('open', S.open === k);
+    all('.c', el).forEach((c, i) => {
+      const sel = k === 'eraser' && S.er === i, x = p.items[i];
+      Object.assign(c.style, { left: g[3] + i % cols * g[1] + 'px', top: g[4] + Math.floor(i / cols) * g[2] + 'px', width: g[1] + 'px', height: (S.on && k !== 'eraser' ? 68 : g[2]) + 'px' });
+      c.classList.toggle('sel', sel); pos(c.children[0], ...p.at(i, sel)); label(c.children[1], nameOf(x), MAX_POP);
+      c.setAttribute('aria-label', nameOf(x) ?? '缺字串');
+    });
+  }
+  all('.tab').forEach((t, i) => { t.style.left = (S.on ? 16 + i * 250 : 24 + i * 84) + 'px'; pos(t.children[0], i, 7, 12); label(t.children[1], TABS[i][LI()]); });
+  meas.font = `16px ${getComputedStyle(st).fontFamily}`;
+  const mw = 84 + Math.max(...MENU.map(m => meas.measureText(m[LI()] ?? '（缺字串）').width));
+  Object.assign($('#menu').style, S.on ? { left: '16px', bottom: '124px', width: mw + 'px', height: '284px' } : { left: '20px', bottom: '120px', width: '80px', height: '412px' });
+  $('#menu').classList.toggle('open', S.open === 'menu');
+  all('.mi').forEach((b, i) => { b.style.top = (S.on ? 12 + i * 44 : 16 + i * 64) + 'px'; b.style.width = (S.on ? mw - 24 : 60) + 'px'; pos(b.children[0], i, 4); label(b.children[1], MENU[i][LI()]); b.setAttribute('aria-label', MENU[i][LI()] ?? '缺字串'); });
+  const t = SET[S.lang]; $('#dlg h2').textContent = t[0]; $('#dlg h3').textContent = t[1]; $('#cls').textContent = t[2]; $('#dlg').setAttribute('aria-label', t[0]);
+  all('.rw').forEach((r, i) => { r.style.top = 154 + i * 84 + 'px'; r.children[0].innerHTML = t[3 + i] + (i === 2 ? '<small>Education</small>' : ''); });
+  $('#sw i').classList.toggle('y', !!S.on); $('#sw').setAttribute('aria-checked', !!S.on);
+  all('.seg').forEach(s => all('button', s).forEach(b => { b.setAttribute('aria-pressed', String(S[s.dataset.k]) === b.dataset.v); if (s.dataset.k === 'name') b.disabled = !S.on || S.lang === 'zh'; }));
+  const cut = all('.bar .l.cut').length;
+  $('#note').textContent = !S.on ? '目前是關閉：和現在的產品一樣，只有圖示。' : S.lang === 'zh' ? '中文全部放得下，兩案看起來一樣。' : S.name === 'long' ? `A 案：工具列上有 ${cut} 個名稱省略中間。` : 'B 案：放不下的名稱改用短名稱。';
+}
+
+const VIEW = $('#view');
+const fit = () => { $('#stage').style.transform = `translate(-50%,-50%) scale(${Math.min(VIEW.clientWidth / 1920, VIEW.clientHeight / 1080)})`; };
+const fitObs = new ResizeObserver(fit); fitObs.observe(VIEW);
+$('#stage').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (S.setting) { if (!b) { if (e.target.id === 'scrim') S.setting = false; } else if (b.id === 'cls') S.setting = false; else if (b.id === 'sw') S.on = S.on ? 0 : 1; return render(); }
+  if (!b) { if (!e.target.closest('.pop')) S.open = ''; return render(); }
+  if (b.dataset.m) { S.open = ''; if (b.dataset.m === '1') S.setting = true; }
+  else if (b.dataset.p) { if (b.dataset.p === 'eraser' && b.dataset.i !== '2') S.er = +b.dataset.i; else S.open = ''; }
+  else { const k = b.dataset.b; if (COLOR.includes(k)) { S.tool = k; S.open = POP[k] && S.open !== k ? k : ''; } else S.open = k === 'menu' && S.open !== k ? k : ''; }
+  render();
+});
+all('.seg').forEach(s => s.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = s.dataset.k; S[k] = k === 'on' ? +b.dataset.v : b.dataset.v; render(); }));
+$('#slow').addEventListener('click', e => { const v = $('#stage').classList.toggle('slow'); e.currentTarget.setAttribute('aria-pressed', v); });
+const full = v => { document.body.classList.toggle('full', v); fit(); };
+$('#full').addEventListener('click', () => { const r = VIEW.requestFullscreen?.(); r ? r.catch(() => full(true)) : full(true); });
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (document.body.classList.contains('full')) return full(false); S.setting = false; S.open = ''; render(); });
+
+const pair = (a, b, lang, max) => {
+  meas.font = lang === 'ja' ? '12px "Noto Sans JP", sans-serif' : '12px Roboto, sans-serif';
+  return `<span lang="${lang}">${a}</span>${b ? `<span class="ab"><i>A</i><span lang="${lang}">${middle(a, max)}</span></span><span class="ab"><i>B</i><span lang="${lang}">${b}</span></span>` : '<span class="ok">原名放得下</span>'}`;
+};
+const table = () => { $('#tb').innerHTML = SHORT.map((r, i) => `<tr><td>${r[0]}</td><td>${pair(NAME[r[1]][0], r[2], 'ja', r[5] ? MAX_POP : MAX)}</td><td>${pair(NAME[r[1]][1], r[3], 'en', r[5] ? MAX_POP : MAX)}</td><td><button class="go" data-r="${i}" aria-label="在畫面上看 ${r[0]}">${r[4]}</button></td></tr>`).join(''); };
+const cntJ = SHORT.filter(r => r[2]).length, cntE = SHORT.filter(r => r[3]).length;
+$('#sum').textContent = `放不下的共 ${cntJ + cntE} 個：日文 ${cntJ} 個、英文 ${cntE} 個。短名稱是設計端先擬的，不是正式字串。點「位置」會在畫面上標出來。`;
+$('#tb').addEventListener('click', e => {
+  const b = e.target.closest('.go'); if (!b) return; const r = SHORT[b.dataset.r];
+  S.on = 1; S.setting = false; if (S.lang === 'zh' || !r[2 + LI()]) S.lang = r[2] ? 'ja' : 'en';
+  S.open = r[5] || ''; if (r[5]) S.tool = r[5]; render();
+  VIEW.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const c = $(`#stage .c[data-b="${r[1]}"]`); c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit');
+});
+const boot = () => { render(); table(); };
+boot(); document.fonts?.ready.then(boot);
+}
+</script>
+</body>
+</html>
