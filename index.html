@@ -241,7 +241,7 @@ td .go:hover { box-shadow: inset 0 0 0 2px var(--primary); }
   </div>
   <p id="note" aria-live="polite"></p>
   <div class="view" id="view"><div class="stage" id="stage"></div></div>
-  <p class="sm">設定頁的日文、英文為暫譯。未提供選單的按鈕僅示範點按狀態。自訂工具列為預覽，點選「編輯」可展開選單，不含編輯流程。</p>
+  <p class="sm">設定頁的日文、英文為暫譯。<br>未提供選單的按鈕僅示範點按狀態。<br>自訂工具列為預覽，點選「編輯」可展開選單，不含編輯流程。</p>
   <h2 class="t">方案對照</h2>
   <p id="sum"></p>
   <table><thead><tr><th>ID</th><th>日文</th><th>英文</th><th>位置</th></tr></thead><tbody id="tb"></tbody></table>
@@ -486,7 +486,7 @@ const pair = (a, b, lang, max) => {
 };
 const table = () => { $('#tb').innerHTML = SHORT.map((r, i) => `<tr><td>${r[0]}</td><td>${pair(NAME[r[1]][0], r[2], 'ja', r[5] ? MAX_POP : MAX)}</td><td>${pair(NAME[r[1]][1], r[3], 'en', r[5] ? MAX_POP : MAX)}</td><td><button class="go" data-r="${i}" aria-label="在畫面上看 ${r[0]}">${r[4]}</button></td></tr>`).join(''); };
 const cntJ = SHORT.filter(r => r[2]).length, cntE = SHORT.filter(r => r[3]).length;
-$('#sum').textContent = `共 ${cntJ + cntE} 個名稱超出寬度上限（日文 ${cntJ} 個、英文 ${cntE} 個），開啟「標示超出上限的名稱」後以黃底顯示。短名稱依 PM 文案表，T04 待 PM 確認。點選「位置」可於畫面中定位。畫筆、背景與畫布導覽選單的名稱皆未超出上限，未列入本表。`;
+$('#sum').innerHTML = `共 ${cntJ + cntE} 個名稱超出寬度上限（日文 ${cntJ} 個、英文 ${cntE} 個），開啟「標示超出上限的名稱」後以黃底顯示。<br>短名稱依 PM 文案表，T04 待 PM 確認。<br>點選「位置」可於畫面中定位。<br>畫筆、背景與畫布導覽選單的名稱皆未超出上限，未列入本表。`;
 $('#tb').addEventListener('click', e => {
   const b = e.target.closest('.go'); if (!b) return; const r = SHORT[b.dataset.r];
   S.on = 1; S.bar = 'std'; S.setting = false; if (S.lang === 'zh' || !r[2 + LI()]) S.lang = r[2] ? 'ja' : 'en';
