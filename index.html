@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EZWrite 6 工具列文字開關</title>
-<meta name="claude:search" content="可點擊的電子白板工具列原型。可以開關按鈕下方的文字、切換日文英文中文，並比較長名稱的兩種做法：省略中間，或改用短名稱，也能從選單進設定頁打開開關。下方表格列出兩種做法的對照，點一列就會在畫面上標出那顆按鈕。">
+<title>EZWrite 6 工具列圖示標籤</title>
+<meta name="claude:search" content="可點擊的電子白板工具列原型。可切換圖示標籤的顯示與日文、英文、中文，並比較名稱超出寬度上限時的兩種處理方式：省略中段，或採用短名稱。">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -84,7 +84,7 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 .sel .l { color: var(--accent); }
 .miss { color: var(--hint); }
 /* 標註用，不是產品樣式 */
-.mark .l.long, td .long, .hl { background: #fdf685; box-shadow: 0 0 0 2px #fdf685; border-radius: 1px; }
+.mark .l.long, .mark td .long, .hl { background: #fdf685; box-shadow: 0 0 0 2px #fdf685; border-radius: 1px; }
 .hl { display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; box-shadow: 0 0 0 1px #b8ab2e; }
 .color::after { content: ""; position: absolute; left: 50%; top: 76px; width: 60px; height: 4px; margin-left: -30px; border-radius: 4px; background: var(--primary); opacity: 0; transition: top var(--d) var(--e), width var(--d) var(--e), margin var(--d) var(--e), height var(--d) var(--e); }
 .color.sel::after { opacity: 1; }
@@ -189,20 +189,20 @@ td .go:hover { box-shadow: inset 0 0 0 2px var(--primary); }
 </head>
 <body>
 <div class="wrap">
-  <h1>工具列新增圖示文字</h1>
-  <p>圖示下方可以顯示名稱，在設定裡開關。有些原名太長、一行放不下，有兩種做法：A 案用原名、省略中間；B 案用短名稱。請切換比較後選一種。</p>
+  <h1>工具列圖示標籤</h1>
+  <p>於工具列圖示下方新增功能標籤，可於設定中切換顯示。部分名稱超出寬度上限，以下比較兩種處理方式：方案 A 省略中段、方案 B 採用短名稱。PM 已同意採用方案 B。</p>
   <div class="ctl">
-    <div>文字 <span class="seg" data-k="on"><button data-v="0">關閉</button><button data-v="1">開啟</button></span></div>
+    <div>標籤 <span class="seg" data-k="on"><button data-v="0">關閉</button><button data-v="1">開啟</button></span></div>
     <div>語言 <span class="seg" data-k="lang"><button data-v="ja">日文</button><button data-v="en">英文</button><button data-v="zh">中文</button></span></div>
-    <div>做法 <span class="seg" data-k="name"><button data-v="long">A 省略中間</button><button data-v="short">B 短名稱</button></span></div>
-    <div><span><i class="hl"></i>標註放不下的</span> <span class="seg" data-k="mark"><button data-v="0">關閉</button><button data-v="1">開啟</button></span></div>
+    <div>方案 <span class="seg" data-k="name"><button data-v="long">A 省略中段</button><button data-v="short">B 短名稱</button></span></div>
+    <div><span><i class="hl"></i>標示超出上限的名稱</span> <span class="seg" data-k="mark"><button data-v="0">關閉</button><button data-v="1">開啟</button></span></div>
     <button class="pill" id="slow" aria-pressed="false">慢動作</button>
     <button class="pill" id="full">全螢幕</button>
   </div>
   <p id="note" aria-live="polite"></p>
   <div class="view" id="view"><div class="stage" id="stage"></div></div>
-  <p class="sm">「（缺字串）」是字串表還沒有的名稱。設定頁的日文、英文是暫譯。其他沒有選單的按鈕只示範點按效果。</p>
-  <h2 class="t">兩案對照</h2>
+  <p class="sm">「（缺字串）」表示字串表未收錄該名稱。設定頁的日文、英文為暫譯。未提供選單的按鈕僅示範點按狀態。</p>
+  <h2 class="t">方案對照</h2>
   <p id="sum"></p>
   <table><thead><tr><th>ID</th><th>日文</th><th>英文</th><th>位置</th></tr></thead><tbody id="tb"></tbody></table>
 </div>
@@ -247,7 +247,7 @@ const SET = {
   zh: ['設定','一般','關閉','NFC感應啟動','顯示浮動圓點','Whiteboard mode','顯示畫布輔助線','顯示圖示名稱','浮水印設定']
 };
 const LINE = ['menu','rec','invite','present','paste','undo','redo','bg','prev','add','map'], COLOR = ['select','pen','eraser','text','insert','import','tool'];
-const S = { mark: 1, on: 1, lang: 'ja', name: 'long', tool: 'pen', open: '', er: 1, pen: 0, pz: 3, pt: 0, pw: [23, 5], pm: false, setting: false };
+const S = { mark: 0, on: 1, lang: 'ja', name: 'long', tool: 'pen', open: '', er: 1, pen: 0, pz: 3, pt: 0, pw: [23, 5], pm: false, setting: false };
 const LI = () => ['ja','en','zh'].indexOf(S.lang);
 const nameOf = x => {
   if (Array.isArray(x)) return x[LI()];
@@ -318,9 +318,9 @@ function render() {
   all('.rw').forEach((r, i) => { r.style.top = 154 + i * 84 + 'px'; r.children[0].innerHTML = t[3 + i] + (i === 2 ? '<small>Education</small>' : ''); });
   $('#sw i').classList.toggle('y', !!S.on); $('#sw').setAttribute('aria-checked', !!S.on);
   all('.seg').forEach(s => all('button', s).forEach(b => { b.setAttribute('aria-pressed', String(S[s.dataset.k]) === b.dataset.v); if (['name', 'mark'].includes(s.dataset.k)) b.disabled = !S.on || S.lang === 'zh'; }));
-  st.classList.toggle('mark', !!S.mark);
-  const cut = all('.bar .l.long').length, hint = S.mark ? `黃底是原名放不下的名稱，工具列上有 ${cut} 個` : `工具列上有 ${cut} 個原名放不下`;
-  $('#note').textContent = !S.on ? '目前是關閉：和現在的產品一樣，只有圖示。' : S.lang === 'zh' ? '中文全部放得下，兩案看起來一樣。' : S.name === 'long' ? `A 案：${hint}，省略中間。` : `B 案：${hint}，改用短名稱。`;
+  document.body.classList.toggle('mark', !!S.mark);
+  const cut = all('.bar .l.long').length, hint = S.mark ? `工具列有 ${cut} 個名稱超出寬度上限（黃底標示）` : `工具列有 ${cut} 個名稱超出寬度上限`;
+  $('#note').textContent = !S.on ? '標籤關閉：維持現況，僅顯示圖示。' : S.lang === 'zh' ? '中文名稱皆未超出寬度上限，兩方案結果相同。' : S.name === 'long' ? `方案 A：${hint}，省略中段顯示。` : `方案 B：${hint}，改用短名稱。`;
 }
 
 function menus() {
@@ -385,11 +385,11 @@ addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (document.
 
 const pair = (a, b, lang, max) => {
   meas.font = lang === 'ja' ? '12px "Noto Sans JP", sans-serif' : '12px Roboto, sans-serif';
-  return `<span lang="${lang}"${b ? ' class="long"' : ''}>${a}</span>${b ? `<span class="ab"><i>A</i><span lang="${lang}">${middle(a, max)}</span></span><span class="ab"><i>B</i><span lang="${lang}">${b}</span></span>` : '<span class="ok">原名放得下</span>'}`;
+  return `<span lang="${lang}"${b ? ' class="long"' : ''}>${a}</span>${b ? `<span class="ab"><i>A</i><span lang="${lang}">${middle(a, max)}</span></span><span class="ab"><i>B</i><span lang="${lang}">${b}</span></span>` : '<span class="ok">未超出上限</span>'}`;
 };
 const table = () => { $('#tb').innerHTML = SHORT.map((r, i) => `<tr><td>${r[0]}</td><td>${pair(NAME[r[1]][0], r[2], 'ja', r[5] ? MAX_POP : MAX)}</td><td>${pair(NAME[r[1]][1], r[3], 'en', r[5] ? MAX_POP : MAX)}</td><td><button class="go" data-r="${i}" aria-label="在畫面上看 ${r[0]}">${r[4]}</button></td></tr>`).join(''); };
 const cntJ = SHORT.filter(r => r[2]).length, cntE = SHORT.filter(r => r[3]).length;
-$('#sum').textContent = `黃底是放不下的名稱，共 ${cntJ + cntE} 個：日文 ${cntJ} 個、英文 ${cntE} 個。短名稱是設計端先擬的，不是正式字串。點「位置」會在畫面上標出來。畫筆和背景選單裡的名稱都放得下，所以不在表裡。`;
+$('#sum').textContent = `共 ${cntJ + cntE} 個名稱超出寬度上限（日文 ${cntJ} 個、英文 ${cntE} 個），開啟「標示超出上限的名稱」後以黃底顯示。短名稱由設計端擬定，非正式字串。點選「位置」可於畫面中定位。畫筆與背景選單的現有名稱皆未超出上限，未列入本表。`;
 $('#tb').addEventListener('click', e => {
   const b = e.target.closest('.go'); if (!b) return; const r = SHORT[b.dataset.r];
   S.on = 1; S.setting = false; if (S.lang === 'zh' || !r[2 + LI()]) S.lang = r[2] ? 'ja' : 'en';
