@@ -200,10 +200,10 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 #dlg { position: absolute; left: 496px; top: 130px; width: 928px; height: 752px; border-radius: 16px; background: #fff; box-shadow: 0 5px 10px rgba(0,0,0,.2); opacity: 0; visibility: hidden; transform: scale(.98); transition: opacity 160ms, transform 200ms var(--e), visibility 0s 160ms; }
 .setting #dlg { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
 #dlg h2 { margin: 0; height: 103px; line-height: 104px; text-align: center; font-size: 24px; font-weight: 400; border-bottom: 1px solid #d2d9f5; }
-#dlg h3 { position: absolute; left: 64px; top: 123px; margin: 0; font-size: 18px; line-height: 22px; font-weight: 400; color: var(--accent); }
 .rw { position: absolute; left: 48px; width: 832px; height: 72px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; font-size: 18px; line-height: 26px; text-align: left; border-radius: 8px; }
 .rw small { display: block; color: var(--accent); font: 18px/24px Roboto, sans-serif; }
 button.rw { background: #eef1fc; }
+.bgc { width: 32px; height: 32px; margin-right: 4px; border-radius: 8px; border: 1px solid #979797; background: #d9d9d9; }
 .sw { width: 72px; height: 32px; border-radius: 16px; background: #e4e4e4; position: relative; transition: background 160ms; }
 .sw::after { content: ""; position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: var(--text); transition: transform 200ms var(--e), background 160ms; }
 .sw.y { background: #d2dbf8; }
@@ -293,9 +293,9 @@ const BGC = 'd9d9d9 f2f2f2 faf5eb 373737 2d3c37 1d6fa9 242e66 d0c997 f0f0f0 +'.s
 const TABS = [['すべてのツール','All Tools','所有工具'],['カスタムツール','Custom Tools','自訂工具']];
 const MENU = [['設定','Settings','設定'],['書き出し','Export','匯出'],['ファイルを開く','Open files','開啟檔案'],['新規ホワイトボード','New whiteboard','開啟新白板'],['終了','Exit','離開']];
 const SET = {
-  ja: ['設定','一般','閉じる','NFCで起動','フローティングドットを表示','ホワイトボードモード','キャンバスの補助線を表示','アイコン名を表示','透かし設定'],
-  en: ['Settings','General','Close','Launch by NFC','Show floating dot','Whiteboard mode','Show canvas guides','Show icon names','Watermark settings'],
-  zh: ['設定','一般','關閉','NFC感應啟動','顯示浮動圓點','Whiteboard mode','顯示畫布輔助線','顯示圖示名稱','浮水印設定']
+  ja: ['設定','閉じる','ホワイトボードモード','キャンバスの補助線を表示','透かし設定','既定の背景','アイコン名を表示','ツールバー設定','既定のツールバー','カスタムツールバー'],
+  en: ['Settings','Close','Whiteboard mode','Show canvas guides','Watermark settings','Default background','Show icon names','Toolbar settings','Default toolbar','Custom toolbar'],
+  zh: ['設定','關閉','Whiteboard mode','顯示畫布輔助線','浮水印設定','預設背景','顯示圖示名稱','工具列設定','預設工具列','自訂工具列']
 };
 const LINE = ['menu','rec','invite','present','paste','undo','redo','bg','prev','add','map'], COLOR = ['select','pen','eraser','text','insert','import','tool'];
 const S = { mark: 0, on: 1, bar: 'std', lang: 'ja', name: 'short', tool: 'pen', open: '', er: 1, pen: 0, pz: 3, pt: 0, pw: [23, 5], pm: false, zoom: 75, setting: false };
@@ -321,7 +321,7 @@ ${Object.entries(POP).map(([k, p]) => `<div class="pop" id="${k}">${k === 'tool'
 <div class="pop" id="penm"><button id="psw" role="switch"></button><span id="pmode"></span>${PENS.map((_, i) => `<button class="pb pc" data-n="pen" data-v="${i}"></button>`).join('')}${PENS.map(() => '<span class="lb ct pl"></span>').join('')}<span class="lb ct" id="pzl"></span>${[4,8,12,16,20,24].map((d, i) => `<button class="pb pz" data-n="pz" data-v="${i}" aria-label="${d}"><i style="width:${d}px;height:${d}px"></i></button>`).join('')}<span class="ln" id="pv"></span><span class="ln" id="ph"></span>${[0, 1].map(i => `<button class="pb pt" data-n="pt" data-v="${i}"><i style="background-position-x:${-48 * i}px"></i></button><span class="lb ct ptl"></span>`).join('')}<span class="lb hd" id="pcl"></span>${STD.map((_, i) => `<button class="pb pw" data-n="pw" data-v="${i}"><i></i></button>`).join('')}</div>
 <div class="pop" id="bgm"><span class="lb hd" id="gsl"></span>${[0,1,2,3,4,5,6].map(i => `<button class="pb gb" style="background-position:${-100 - 48 * i}px -80px"></button>`).join('')}<span class="ln" id="gh"></span><span class="lb hd" id="gcl"></span>${BGC.map(c => c === '+' ? '<button class="pb gb gp" style="background-position:-436px -80px"></button>' : `<button class="pb gc"><i style="background:#${c}"></i></button>`).join('')}<button class="pb" id="gi"></button></div>
 <div class="pop" id="mapm"><div id="mv"><i></i></div>${MAPB.map((_, i) => `<button class="pb mz" data-n="map" data-v="${i}"><i style="background-position-x:${-40 * i}px"></i><span class="lb ct"></span></button>`).join('')}<span id="mp"></span></div>
-<div id="dlg" role="dialog" aria-modal="true"><h2></h2><h3></h3>${[0,1,2,3,4,5].map(i => i === 4 ? '<button class="rw" id="sw" role="switch"><span></span><i class="sw"></i></button>' : `<div class="rw"><span></span>${[0,1,3].includes(i) ? `<i class="sw ${i < 2 ? 'y' : ''}"></i>` : ''}</div>`).join('')}<button id="cls"></button></div>`;
+<div id="dlg" role="dialog" aria-modal="true"><h2></h2>${[0,1,2,3,4,5].map(i => i === 4 ? '<button class="rw" id="sw" role="switch"><span></span><i class="sw"></i></button>' : `<div class="rw"><span></span>${i === 1 ? '<i class="sw"></i>' : i === 3 ? '<i class="bgc"></i>' : ''}</div>`).join('')}<button id="cls"></button></div>`;
 const meas = document.createElement('canvas').getContext('2d');
 
 // 一行放不下時省略中間、保留頭尾；max 是文字最長寬度
@@ -398,8 +398,8 @@ function render() {
   Object.assign($('#menu').style, S.on ? { left: '16px', bottom: bot() + 'px', width: mw + 'px', height: '240px' } : { left: '20px', bottom: '120px', width: '80px', height: '348px' });
   $('#menu').classList.toggle('open', S.open === 'menu');
   all('.mi').forEach((b, i) => { b.style.top = (S.on ? 12 + i * 44 : 16 + i * 64) + 'px'; b.style.width = (S.on ? mw - 24 : 60) + 'px'; pos(b.children[0], i + 1, 4); label(b.children[1], MENU[i][LI()]); b.setAttribute('aria-label', MENU[i][LI()] ?? '缺字串'); });
-  const t = SET[S.lang]; $('#dlg h2').textContent = t[0]; $('#dlg h3').textContent = t[1]; $('#cls').textContent = t[2]; $('#dlg').setAttribute('aria-label', t[0]);
-  all('.rw').forEach((r, i) => { r.style.top = 154 + i * 84 + 'px'; r.children[0].innerHTML = t[3 + i] + (i === 2 ? '<small>Education</small>' : ''); });
+  const t = SET[S.lang]; $('#dlg h2').textContent = t[0]; $('#cls').textContent = t[1]; $('#dlg').setAttribute('aria-label', t[0]);
+  all('.rw').forEach((r, i) => { r.style.top = 110 + i * 84 + 'px'; r.children[0].innerHTML = t[2 + i] + (i === 0 ? '<small>Education</small>' : i === 5 ? `<small>${t[S.bar === 'cus' ? 9 : 8]}</small>` : ''); });
   $('#sw i').classList.toggle('y', !!S.on); $('#sw').setAttribute('aria-checked', !!S.on);
   all('.seg').forEach(s => all('button', s).forEach(b => { const eu = s.dataset.k === 'name' && isEU(); b.setAttribute('aria-pressed', (eu && S.name !== 'long' ? 'short' : String(S[s.dataset.k])) === b.dataset.v); if (['name', 'mark'].includes(s.dataset.k)) b.disabled = !S.on || S.lang === 'zh' || eu && ['two', 'wide'].includes(b.dataset.v); }));
   document.body.classList.toggle('mark', !!S.mark);
