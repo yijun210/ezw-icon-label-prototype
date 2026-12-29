@@ -139,21 +139,20 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 .pz { left: 148px; width: 28px; height: 28px; border-radius: 50%; background: none; }
 .pz::before { content: ""; position: absolute; inset: -2px; border-radius: 50%; }
 @media (hover: hover) { .pz:not(.press):hover::before { background: rgba(0,0,0,.1); } }
-.pz[aria-pressed=true]::before { box-shadow: 0 0 0 3px var(--primary); }
-.pz i { position: absolute; inset: 0; margin: auto; border-radius: 50%; background: #898989; }
-.pz[aria-pressed=true] i { background: var(--text); box-shadow: 0 0 0 1.4px #fff, 0 0 0 2.6px var(--text); }
+.pz > i { position: absolute; inset: 0; margin: auto; border-radius: 50%; background: #898989; }
+.pz[aria-pressed=true] > i { background: var(--text); box-shadow: 0 0 0 1.4px #fff, 0 0 0 2.6px var(--text); }
 .pt { height: 60px; border-radius: 4px; background: none; }
 .on .pt { height: 72px; }
-.pt i { position: absolute; left: 50%; top: 0; width: 40px; height: 40px; margin-left: -20px; background: url(assets/menus.svg) 0 -80px / 600px 130px no-repeat; }
+.pt > i { position: absolute; left: 50%; top: 0; width: 40px; height: 40px; margin-left: -20px; background: url(assets/menus.svg) 0 -80px / 600px 130px no-repeat; }
 .pt[aria-pressed=true]::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; border-radius: 2px; background: var(--primary); }
 .ln { background: var(--sep); transition: top var(--d) var(--e), height var(--d) var(--e); }
 .pw { width: 34px; height: 34px; border-radius: 50%; background: none; }
-.pw i { position: absolute; inset: 4px; border-radius: 50%; }
-.pw.bd i { box-shadow: inset 0 0 0 1px #898989; }
+.pw > i { position: absolute; inset: 4px; border-radius: 50%; }
+.pw.bd > i { box-shadow: inset 0 0 0 1px #898989; }
 .pw[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--r, #000); }
 .gb { width: 40px; height: 40px; border-radius: 8px; }
 .gc { width: 40px; height: 40px; border-radius: 8px; background: none; }
-.gc i { position: absolute; inset: 4px; border-radius: 8px; box-shadow: inset 0 0 0 1px #8f9090; }
+.gc > i { position: absolute; inset: 4px; border-radius: 8px; box-shadow: inset 0 0 0 1px #8f9090; }
 #gi { left: 32px; width: 264px; height: 44px; border-radius: 22px; background: var(--primary); color: #fff; font-size: 18px; }
 
 #scrim { position: absolute; inset: 0; background: rgba(0,0,0,.3); opacity: 0; visibility: hidden; transition: opacity 160ms, visibility 0s 160ms; }
@@ -371,6 +370,7 @@ $('#stage').addEventListener('click', e => {
 });
 $('#stage').addEventListener('pointerdown', e => {
   const b = e.target.closest('.c, .mi, .pb, #cls'); if (!b || e.button) return;
+  all('.rp', b).forEach(r => r.remove());
   const box = document.createElement('span'), dot = document.createElement('i'); box.className = 'rp'; box.append(dot); b.append(box); b.classList.add('press');
   const q = box.getBoundingClientRect(), k = q.width / box.offsetWidth, w = box.offsetWidth, h = box.offsetHeight;
   const x = Math.min(w, Math.max(0, (e.clientX - q.left) / k)), y = Math.min(h, Math.max(0, (e.clientY - q.top) / k)), R = Math.hypot(Math.max(x, w - x), Math.max(y, h - y));
