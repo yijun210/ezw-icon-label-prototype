@@ -82,6 +82,12 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 .l { position: absolute; left: 50%; top: 57px; max-width: 64px; transform: translate(-50%, 8px); opacity: 0; font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity calc(var(--d)*.5) linear, transform var(--d) var(--e); }
 .num .l { max-width: 108px; }
 .on .l { opacity: 1; transform: translate(-50%, 0); transition-delay: calc(var(--d)*.35), calc(var(--d)*.2); }
+/* 早期探討方案，尺寸取自 Figma「1. 方案探討」 */
+.wide .bar .l { max-width: none; }
+.two .bar { top: 960px; height: 100px; }
+.two .bar .l { max-width: 72px; white-space: pre; text-align: center; }
+.two .dv::after { top: 30px; }
+.stage.two .bar .color::after { top: 96px; }
 .sel .l { color: var(--accent); }
 .miss { color: var(--hint); }
 /* 標註用，不是產品樣式 */
@@ -213,7 +219,7 @@ tr:last-child td { border-bottom: 0; }
 td b { color: var(--accent); font-weight: 500; }
 td .ok { display: block; color: #6b7280; font-size: 14px; }
 .ab { display: flex; gap: 8px; margin-top: 2px; }
-.ab i { flex: none; width: 1em; font-style: normal; font-weight: 500; color: #6b7280; }
+.ab i { flex: none; width: 3em; font-style: normal; font-weight: 500; color: #6b7280; }
 td s { text-decoration: none; }
 td .go { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 999px; box-shadow: inset 0 0 0 1px #cfd3dc; font-size: 14px; white-space: nowrap; }
 td .go:hover { box-shadow: inset 0 0 0 2px var(--primary); }
@@ -223,19 +229,19 @@ td .go:hover { box-shadow: inset 0 0 0 2px var(--primary); }
 <body>
 <div class="wrap">
   <h1>工具列圖示標籤</h1>
-  <p>於工具列圖示下方新增功能標籤，可於設定中切換顯示。部分名稱超出寬度上限，以下比較兩種處理方式：方案 A 省略中段、方案 B 採用短名稱。PM 已同意採用方案 B。</p>
+  <p>於工具列圖示下方新增功能標籤，可於設定中切換顯示。部分名稱超出寬度上限，可切換四種處理方式。PM 已同意採用「短名稱」（原方案 B）。「兩行」與「隨文字加寬」為早期探討方案，僅套用於工具列，選單沿用短名稱。</p>
   <div class="ctl">
     <div>標籤 <span class="seg" data-k="on"><button data-v="0">關閉</button><button data-v="1">開啟</button></span></div>
     <div>工具列 <span class="seg" data-k="bar"><button data-v="std">預設</button><button data-v="cus">自訂</button></span></div>
     <div>語言 <span class="seg" data-k="lang"><button data-v="ja">日文</button><button data-v="en">英文</button><button data-v="zh">中文</button></span></div>
-    <div>方案 <span class="seg" data-k="name"><button data-v="long">A 省略中段</button><button data-v="short">B 短名稱</button></span></div>
+    <div>方案 <span class="seg" data-k="name"><button data-v="long">省略中段</button><button data-v="short">短名稱</button><button data-v="two">兩行</button><button data-v="wide">隨文字加寬</button></span></div>
     <div><span><i class="hl"></i>標示超出上限的名稱</span> <span class="seg" data-k="mark"><button data-v="0">關閉</button><button data-v="1">開啟</button></span></div>
     <button class="pill" id="slow" aria-pressed="false">慢動作</button>
     <button class="pill" id="full">全螢幕</button>
   </div>
   <p id="note" aria-live="polite"></p>
   <div class="view" id="view"><div class="stage" id="stage"></div></div>
-  <p class="sm">「（缺字串）」表示字串表未收錄該名稱。設定頁的日文、英文為暫譯。未提供選單的按鈕僅示範點按狀態。自訂工具列為預覽，點選「更多」可展開選單，不含編輯流程。</p>
+  <p class="sm">設定頁的日文、英文為暫譯。未提供選單的按鈕僅示範點按狀態。自訂工具列為預覽，點選「編輯」可展開選單，不含編輯流程。</p>
   <h2 class="t">方案對照</h2>
   <p id="sum"></p>
   <table><thead><tr><th>ID</th><th>日文</th><th>英文</th><th>位置</th></tr></thead><tbody id="tb"></tbody></table>
@@ -258,7 +264,7 @@ const SHORT = [
   ['N03','bg',M,'Background','右側'], ['N04','prev',M,'Previous','右側'], ['N06','add',M,'Add page','右側'], ['N07','map','マップ','Preview','右側'],
   ['B15','float','フローティング',M,'工具箱選單','tool'], ['E02','strike',M,'Strikethrough','橡皮擦選單','eraser']
 ];
-NAME.drag = [M, M, '移動']; NAME.more = [M, M, '更多'];
+NAME.drag = ['移動', 'Move', '移動']; NAME.more = ['編集', 'Edit', '編輯'];
 const isLong = k => S.lang !== 'zh' && typeof k === 'string' && SHORT.some(r => r[1] === k && r[2 + LI()]); // 這個語言的原名放不下
 const POP = {
   tool: { cols: [5, 5], off: [440, 80, 80, 20, 105, 20], on: [532, 100, 84, 16, 87, 20], items: [
@@ -269,7 +275,7 @@ const POP = {
   eraser: { cols: [3, 3], off: [220, 68, 68, 8, 8, 8], on: [332, 100, 78, 16, 14, 20], items: ['strike',['部分消去','Finger eraser','部分擦拭'],['すべて消去','Erase all','全部清除']], at: (i, sel) => [2 + i + (sel ? 3 : 0), 7] }
 };
 // 更多選單沿用三個選單的項目：匯入檔案沒有 3D 模型；Drive 只放在匯入檔案，工具箱不重複放
-const EDIT = [M, M, '編輯自訂工具列'];
+const EDIT = ['ツールのカスタマイズ', 'Customize Tools', '自訂工具'];
 const pick = (k, skip) => POP[k].items.map((x, i) => ({ x, k, i })).filter(o => o.i !== skip);
 const MORE = [['insert', [{ x: ['テキスト','Text','文字框'], k: 'text' }, ...pick('insert')]], ['import', pick('import', 6)], ['tool', pick('tool', 16)]];
 const gg = (k, i) => k === 'tool' && i > 14 && i < 18 ? i - 14 : 0; // Google 圖示在 google.svg 的第幾個
@@ -292,9 +298,16 @@ const SET = {
 const LINE = ['menu','rec','invite','present','paste','undo','redo','bg','prev','add','map'], COLOR = ['select','pen','eraser','text','insert','import','tool'];
 const S = { mark: 0, on: 1, bar: 'std', lang: 'ja', name: 'short', tool: 'pen', open: '', er: 1, pen: 0, pz: 3, pt: 0, pw: [23, 5], pm: false, zoom: 75, setting: false };
 const LI = () => ['ja','en','zh'].indexOf(S.lang);
+// 兩行方案的斷行；沒列到的名稱一行就放得下
+const TWO = {
+  ja: { invite: 'クラウド\nホワイト...', present: 'プレゼン\nモード', text: 'テキスト\n挿入', insert: 'オブジェクト\n挿入', import: 'ファイル\n読み込み', tool: 'ツール\nボックス', map: 'ページ\nマップ' },
+  en: { invite: 'Create cloud\nwhiteboard', present: 'Presentation\nmode', insert: 'Insert\nobjects', bg: 'Change\nbackground', prev: 'Previous\npage', add: 'Add new\npage', map: 'Preview\ncanvas' }, zh: {}
+};
+const isTwo = () => S.on && S.name === 'two' && S.lang !== 'zh', isWide = () => S.on && S.name === 'wide';
+const barName = k => isTwo() ? TWO[S.lang][k] ?? NAME[k][LI()] : isWide() ? NAME[k][LI()] : nameOf(k);
 const nameOf = x => {
   if (Array.isArray(x)) return x[LI()];
-  if (S.name === 'short' && S.lang !== 'zh') { const r = SHORT.find(r => r[1] === x), v = r && r[2 + LI()]; if (v) return v; }
+  if (S.name !== 'long' && S.lang !== 'zh') { const r = SHORT.find(r => r[1] === x), v = r && r[2 + LI()]; if (v) return v; }
   return NAME[x][LI()];
 };
 const pos = (el, c, r, pad = 8) => { el.style.backgroundPosition = `${-c * 64 - pad}px ${-r * 64 - pad}px`; };
@@ -331,12 +344,22 @@ function label(el, t, max) {
   const v = t == null ? '（缺字串）' : max ? middle(t, max) : t;
   el.textContent = v; el.classList.toggle('miss', t == null); el.classList.toggle('cut', t != null && v !== t);
 }
-const mid = i => S.bar === 'cus' ? (S.on ? 884 + i * 72 : 866 + i * 84) : S.on ? 743 + i * 72 : 707 + i * 84; // 主工具的中心
+const cw = k => k === 'num' ? 108 : k === 'drag' ? 64 : isWide() && NAME[k]?.[LI()] ? Math.max(72, Math.ceil(textW(NAME[k][LI()])) + 8) : 72; // 標籤開啟時每格的寬度
+const textW = t => { meas.font = `12px ${getComputedStyle($('#stage')).fontFamily}`; return meas.measureText(t).width; };
+const sum = a => a.reduce((n, k) => n + cw(k), 0);
+const mid = i => { // 主工具的中心
+  if (!S.on) return S.bar === 'cus' ? 866 + i * 84 : 707 + i * 84;
+  const ks = S.bar === 'cus' ? COLOR.slice(0, 3) : COLOR, x = S.bar === 'cus' ? 960 - (sum(ks) + 178) / 2 + 85 : 959 - (sum(ks) + 32) / 2 + 16;
+  return x + sum(ks.slice(0, i)) + cw(ks[i]) / 2;
+};
+const midMore = () => S.on ? 960 + (sum(COLOR.slice(0, 3)) + 178) / 2 - 48 : 1121;
+const midBg = () => S.on ? 1902 - 16 - sum(['map', 'add', 'num', 'prev']) - 9 - cw('bg') / 2 : 1523;
+const bot = (v = 124) => S.on ? v + (isTwo() ? 16 : 0) : 116; // 選單離畫面底部的距離
 const icon = (el, k, i, sel) => { const g = gg(k, i); if (g) el.style.backgroundPosition = 48 - 48 * g + 'px 0'; else pos(el, ...POP[k].at(i, sel)); };
 function more() {
   const on = S.on, li = LI(), el = $('#more'), n = on ? 7 : 5, w = on ? 100 : 80, h = on ? 80 : 72, x0 = on ? 16 : 24;
   el.classList.toggle('open', S.open === 'more');
-  Object.assign(el.style, { left: (on ? 743 : 901) + 'px', bottom: (on ? 120 : 116) + 'px', width: (on ? 732 : 440) + 'px', height: (on ? 747 : 848) + 'px' });
+  Object.assign(el.style, { left: midMore() - (on ? 366 : 220) + 'px', bottom: bot(120) + 'px', width: (on ? 732 : 440) + 'px', height: (on ? 747 : 848) + 'px' });
   $('#edit').textContent = EDIT[li] ?? '（缺字串）'; $('#edit').style.top = (on ? 20 : 24) + 'px';
   const lines = all('.ln', el), heads = all('.hd', el), cs = all('.c', el); let y = on ? 92 : 96, j = 0;
   MORE.forEach(([k, a], s) => {
@@ -351,11 +374,11 @@ function more() {
 }
 function render() {
   const st = $('#stage'), n = S.on ? 'on' : 'off';
-  st.dataset.lang = S.lang; st.classList.toggle('on', !!S.on); st.classList.toggle('setting', S.setting); st.classList.toggle('cus', S.bar === 'cus');
+  st.dataset.lang = S.lang; st.classList.toggle('on', !!S.on); st.classList.toggle('setting', S.setting); st.classList.toggle('cus', S.bar === 'cus'); st.classList.toggle('two', isTwo()); st.classList.toggle('wide', isWide());
   meas.font = `12px ${getComputedStyle(st).fontFamily}`;
   all('.bar .c').forEach(c => {
     const k = c.dataset.b, color = COLOR.includes(k), sel = color ? S.tool === k : S.open === k;
-    c.classList.toggle('sel', sel); label(c.children[1], nameOf(k), k === 'num' ? 108 : MAX); c.children[1].classList.toggle('long', isLong(k)); c.title = NAME[k][LI()] ?? '缺字串'; c.setAttribute('aria-label', c.title);
+    c.classList.toggle('sel', sel); label(c.children[1], barName(k), isTwo() || isWide() ? 0 : k === 'num' ? 108 : MAX); c.style.width = isWide() ? cw(k) + 'px' : ''; c.children[1].classList.toggle('long', isLong(k)); c.title = NAME[k][LI()] ?? '缺字串'; c.setAttribute('aria-label', c.title);
     if (k === 'drag' || k === 'more') c.children[0].style.backgroundPosition = (k === 'drag' ? 0 : sel ? -96 : -48) + 'px 0';
     else if (k !== 'num') pos(c.children[0], (color ? COLOR : LINE).indexOf(k), (color ? 2 : 0) + (sel ? 1 : 0));
   });
@@ -363,7 +386,7 @@ function render() {
     const el = $('#' + k), g = p[n], cols = p.cols[S.on], rows = Math.ceil(p.items.length / cols), i0 = COLOR.indexOf(k);
     const H = g[4] + rows * g[2] + g[5] - (S.on && k !== 'eraser' ? 16 : 0);
     const cx = mid(i0);
-    Object.assign(el.style, { width: g[0] + 'px', height: H + 'px', left: cx - g[0] / 2 + 'px', bottom: (S.on ? 124 : 116) + 'px' });
+    Object.assign(el.style, { width: g[0] + 'px', height: H + 'px', left: cx - g[0] / 2 + 'px', bottom: bot() + 'px' });
     el.classList.toggle('open', S.open === k);
     all('.c', el).forEach((c, i) => {
       const sel = k === 'eraser' && S.er === i, x = p.items[i];
@@ -376,7 +399,7 @@ function render() {
   all('.tab').forEach((t, i) => { t.style.left = (S.on ? 16 + i * 250 : 24 + i * 84) + 'px'; pos(t.children[0], i, 7, 12); label(t.children[1], TABS[i][LI()]); });
   meas.font = `16px ${getComputedStyle(st).fontFamily}`;
   const mw = 84 + Math.max(...MENU.map(m => meas.measureText(m[LI()] ?? '（缺字串）').width));
-  Object.assign($('#menu').style, S.on ? { left: '16px', bottom: '124px', width: mw + 'px', height: '240px' } : { left: '20px', bottom: '120px', width: '80px', height: '348px' });
+  Object.assign($('#menu').style, S.on ? { left: '16px', bottom: bot() + 'px', width: mw + 'px', height: '240px' } : { left: '20px', bottom: '120px', width: '80px', height: '348px' });
   $('#menu').classList.toggle('open', S.open === 'menu');
   all('.mi').forEach((b, i) => { b.style.top = (S.on ? 12 + i * 44 : 16 + i * 64) + 'px'; b.style.width = (S.on ? mw - 24 : 60) + 'px'; pos(b.children[0], i + 1, 4); label(b.children[1], MENU[i][LI()]); b.setAttribute('aria-label', MENU[i][LI()] ?? '缺字串'); });
   const t = SET[S.lang]; $('#dlg h2').textContent = t[0]; $('#dlg h3').textContent = t[1]; $('#cls').textContent = t[2]; $('#dlg').setAttribute('aria-label', t[0]);
@@ -385,14 +408,14 @@ function render() {
   all('.seg').forEach(s => all('button', s).forEach(b => { b.setAttribute('aria-pressed', String(S[s.dataset.k]) === b.dataset.v); if (['name', 'mark'].includes(s.dataset.k)) b.disabled = !S.on || S.lang === 'zh'; }));
   document.body.classList.toggle('mark', !!S.mark);
   const cut = all((S.bar === 'cus' ? '.bar:not(#main)' : '.bar:not(#cbar)') + ' .l.long').length, hint = S.mark ? `工具列有 ${cut} 個名稱超出寬度上限（黃底標示）` : `工具列有 ${cut} 個名稱超出寬度上限`;
-  $('#note').textContent = !S.on ? '標籤關閉：維持現況，僅顯示圖示。' : S.lang === 'zh' ? '中文名稱皆未超出寬度上限，兩方案結果相同。' : S.name === 'long' ? `方案 A：${hint}，省略中段顯示。` : `方案 B：${hint}，改用短名稱。`;
+  $('#note').textContent = !S.on ? '標籤關閉：維持現況，僅顯示圖示。' : S.lang === 'zh' ? '中文名稱皆未超出寬度上限，各方案結果相同。' : S.name === 'long' ? `省略中段：${hint}，省略中段顯示。` : S.name === 'short' ? `短名稱：${hint}，改用短名稱。` : S.name === 'two' ? `兩行：${hint}，改為兩行顯示。工具列高度由 84 增至 100。` : `隨文字加寬：${hint}，改為加寬按鈕。各按鈕寬度不一，切換語言時位置會偏移。`;
 }
 
 function menus() {
   const on = S.on, li = LI(), at = (el, o) => Object.assign(el.style, Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v + 'px'])));
   const pm = $('#penm'), bm = $('#bgm'); pm.classList.toggle('open', S.open === 'pen'); bm.classList.toggle('open', S.open === 'bg');
-  at(pm, { left: mid(1) - 264, bottom: on ? 124 : 116, width: 528, height: on ? 542 : 441.5 });
-  at(bm, { left: (on ? 1517 : 1523) - 163.5, bottom: on ? 124 : 116, width: 327, height: on ? 416 : 349 });
+  at(pm, { left: mid(1) - 264, bottom: bot(), width: 528, height: on ? 542 : 441.5 });
+  at(bm, { left: midBg() - 163.5, bottom: bot(), width: 327, height: on ? 416 : 349 });
   label($('#pmode'), PT.mode[li]); $('#psw').setAttribute('aria-checked', S.pm); $('#psw').setAttribute('aria-label', PT.mode[li]);
   all('.pc').forEach((b, i) => { const y = 80 + i * (on ? 88 : 68), sel = S.pen === i, l = all('.pl')[i]; at(b, { top: y }); b.style.backgroundPosition = `${-112 * i}px 0`; b.setAttribute('aria-pressed', sel); b.setAttribute('aria-label', PENS[i][li] ?? '缺字串');
     label(l, PENS[i][li], 104); at(l, { left: 76, top: y + (i === 4 ? 69.5 : 64) }); l.classList.toggle('on1', sel); });
@@ -410,7 +433,7 @@ function menus() {
   at($('#gh'), { left: 32, top: on ? 168 : 132, width: 264, height: 1 });
   all('#bgm .gc, #bgm .gp').forEach((b, i) => { at(b, { left: 32 + i % 5 * 56, top: (on ? 220 : 153) + Math.floor(i / 5) * 56 }); b.setAttribute('aria-label', BGC[i]); });
   const mm = $('#mapm'), vw = Math.min(426, 213 * 75 / S.zoom), vh = Math.min(240, 120 * 75 / S.zoom); mm.classList.toggle('open', S.open === 'map');
-  at(mm, { left: 1424, bottom: on ? 124 : 116, width: 479, height: on ? 362 : 356 });
+  at(mm, { left: 1424, bottom: bot(), width: 479, height: on ? 362 : 356 });
   at($('#mv i'), { left: 203 - vw / 2, top: 136 - vh / 2, width: vw, height: vh }); $('#mp').textContent = S.zoom + '%'; at($('#mp'), { top: on ? 280 : 286 });
   all('.mz').forEach((b, i) => { const m = MAPB[i]; at(b, { left: on ? m[3] : m[5], top: 280, width: on ? m[4] : 60, height: on ? 66 : 60 }); label(b.children[1], m[li], m[4] - 4); b.setAttribute('aria-label', m[li]); });
   $('#gi').textContent = BT.img[li] ?? '（缺字串）'; at($('#gi'), { top: on ? 348 : 281 });
@@ -459,7 +482,7 @@ addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (document.
 
 const pair = (a, b, lang, max) => {
   meas.font = lang === 'ja' ? '12px "Noto Sans JP", sans-serif' : '12px Roboto, sans-serif';
-  return `<span lang="${lang}"${b ? ' class="long"' : ''}>${a}</span>${b ? `<span class="ab"><i>A</i><span lang="${lang}">${middle(a, max)}</span></span><span class="ab"><i>B</i><span lang="${lang}">${b}</span></span>` : '<span class="ok">未超出上限</span>'}`;
+  return `<span lang="${lang}"${b ? ' class="long"' : ''}>${a}</span>${b ? `<span class="ab"><i>省略</i><span lang="${lang}">${middle(a, max)}</span></span><span class="ab"><i>短名稱</i><span lang="${lang}">${b}</span></span>` : '<span class="ok">未超出上限</span>'}`;
 };
 const table = () => { $('#tb').innerHTML = SHORT.map((r, i) => `<tr><td>${r[0]}</td><td>${pair(NAME[r[1]][0], r[2], 'ja', r[5] ? MAX_POP : MAX)}</td><td>${pair(NAME[r[1]][1], r[3], 'en', r[5] ? MAX_POP : MAX)}</td><td><button class="go" data-r="${i}" aria-label="在畫面上看 ${r[0]}">${r[4]}</button></td></tr>`).join(''); };
 const cntJ = SHORT.filter(r => r[2]).length, cntE = SHORT.filter(r => r[3]).length;
