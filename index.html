@@ -112,10 +112,10 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 .on #menu { border-radius: 16px; }
 .mi { position: absolute; left: 10px; width: 60px; height: 60px; border-radius: 30px; text-align: left; transition: left var(--d) var(--e), top var(--d) var(--e), width var(--d) var(--e), height var(--d) var(--e), border-radius var(--d); }
 @media (hover: hover) { .mi:not(.press):hover { background: rgba(0,0,0,.1); } }
-.mi i { position: absolute; left: 6px; top: 6px; width: 48px; height: 48px; background: url(assets/icons.svg) no-repeat; background-size: 1280px 512px; transition: transform var(--d) var(--e), left var(--d) var(--e), top var(--d) var(--e); }
+.mi > i { position: absolute; left: 6px; top: 6px; width: 48px; height: 48px; background: url(assets/icons.svg) no-repeat; background-size: 1280px 512px; transition: transform var(--d) var(--e), left var(--d) var(--e), top var(--d) var(--e); }
 .mi span { position: absolute; left: 44px; top: 8px; font-size: 16px; line-height: 24px; white-space: nowrap; opacity: 0; transition: opacity calc(var(--d)*.5) calc(var(--d)*.3); }
 .on .mi { left: 12px; height: 40px; border-radius: 8px; }
-.on .mi i { left: -4px; top: -4px; transform: scale(.6); }
+.on .mi > i { left: -4px; top: -4px; transform: scale(.6); }
 .on .mi span { opacity: 1; }
 
 /* 畫筆與背景選單 */
