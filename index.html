@@ -58,7 +58,7 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 .on .dv { width: 9px; }
 .dv::after { content: ""; position: absolute; left: 50%; top: 15px; width: 1px; height: 50px; background: var(--sep); transition: top var(--d) var(--e), height var(--d) var(--e); }
 .on .dv::after { top: 22px; height: 40px; }
-.i { position: absolute; left: 50%; top: 40px; width: 48px; height: 48px; margin: -24px; background: url(assets/icons.svg) 0 0 / 1280px 512px no-repeat; border-radius: 50%; transform: scale(1.25); transition-property: transform, top; transition-duration: var(--d); }
+.i { position: absolute; left: 50%; top: 40px; width: 48px; height: 48px; margin: -24px; background: url(assets/icons.svg?v=582107) 0 0 / 1280px 512px no-repeat; border-radius: 50%; transform: scale(1.25); transition-property: transform, top; transition-duration: var(--d); }
 .color .i { transform: scale(1.667); border-radius: 0; }
 .on .c .i { top: 31px; transform: none; }
 /* 狀態照元件 icon-btn：hover 是黑 10% 正圓，按下是從手指位置擴散的同色漣漪；彩色主工具原元件沒有按下樣式，沿用同一種 */
@@ -97,7 +97,7 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 .pop .i, .on .pop .c .i { top: 50%; transform: none; }
 .pop .i { border-radius: 0; }
 .on .pop .c .i { top: 24px; }
-.gg .i { background-image: url(assets/google.svg); background-size: 144px 48px; }
+.gg .i { background-image: url(assets/google.svg?v=26c1ed); background-size: 144px 48px; }
 /* 自訂工具列與更多選單，尺寸取自 Figma 3-5 */
 #cbar { left: 960px; transform: translateX(-50%); padding: 0 12px; gap: 0; display: none; }
 .on #cbar { padding: 0 12px; }
@@ -107,7 +107,7 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 .on #cbar .dv { width: 9px; }
 #cbar .color + .color { margin-left: 4px; transition: margin var(--d) var(--e); }
 .on #cbar .color + .color { margin-left: 0; }
-.xx .i { background-image: url(assets/custom.svg); background-size: 192px 48px; }
+.xx .i { background-image: url(assets/custom.svg?v=21a746); background-size: 192px 48px; }
 #cbar .c[data-b=drag] { width: 40px; }
 .on #cbar .c[data-b=drag] { width: 64px; }
 #stage:not(.on) #cbar .c[data-b=drag] .i { transform: scale(.833); }
@@ -122,7 +122,7 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 .on #eraser .c .i { top: 30px; transform: scale(1.25); }
 #eraser .l { top: 62px; }
 .tab { position: absolute; top: 24px; height: 60px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; width: 60px; transition: left var(--d) var(--e), width var(--d) var(--e), top var(--d) var(--e); }
-.tab i { flex: none; width: 40px; height: 40px; background: url(assets/icons.svg) no-repeat; background-size: 1280px 512px; }
+.tab i { flex: none; width: 40px; height: 40px; background: url(assets/icons.svg?v=582107) no-repeat; background-size: 1280px 512px; }
 .tab span { opacity: 0; width: 0; overflow: hidden; white-space: nowrap; }
 .on .tab { width: 250px; top: 8px; }
 .on .tab span { opacity: 1; width: auto; transition: opacity var(--d); }
@@ -132,7 +132,7 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 .on #menu { border-radius: 16px; }
 .mi { position: absolute; left: 10px; width: 60px; height: 60px; border-radius: 30px; text-align: left; transition: left var(--d) var(--e), top var(--d) var(--e), width var(--d) var(--e), height var(--d) var(--e), border-radius var(--d); }
 @media (hover: hover) { .mi:not(.press):hover { background: rgba(0,0,0,.1); } }
-.mi > i { position: absolute; left: 6px; top: 6px; width: 48px; height: 48px; background: url(assets/icons.svg) no-repeat; background-size: 1280px 512px; transition: transform var(--d) var(--e), left var(--d) var(--e), top var(--d) var(--e); }
+.mi > i { position: absolute; left: 6px; top: 6px; width: 48px; height: 48px; background: url(assets/icons.svg?v=582107) no-repeat; background-size: 1280px 512px; transition: transform var(--d) var(--e), left var(--d) var(--e), top var(--d) var(--e); }
 .mi span { position: absolute; left: 44px; top: 8px; font-size: 16px; line-height: 24px; white-space: nowrap; opacity: 0; transition: opacity calc(var(--d)*.5) calc(var(--d)*.3); }
 .on .mi { left: 12px; height: 40px; border-radius: 8px; }
 .on .mi > i { left: -4px; top: -4px; transform: scale(.6); }
@@ -141,7 +141,7 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 /* 畫筆、背景與畫布導覽選單 */
 #penm, #bgm, #mapm { overflow: visible; }
 #penm > *, #bgm > *, #mapm > * { position: absolute; }
-.pb { background: url(assets/menus.svg) no-repeat; background-size: 600px 130px; transition: top var(--d) var(--e), left var(--d) var(--e), width var(--d) var(--e); }
+.pb { background: url(assets/menus.svg?v=51feb4) no-repeat; background-size: 600px 130px; transition: top var(--d) var(--e), left var(--d) var(--e), width var(--d) var(--e); }
 .pb .rp { left: 0; top: 0; width: 100%; height: 100%; border-radius: inherit; transform: none; }
 .lb { white-space: nowrap; font-size: 12px; line-height: 16px; opacity: 0; transition: opacity calc(var(--d)*.5) linear, top var(--d) var(--e); }
 .on .lb { opacity: 1; }
@@ -163,7 +163,7 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 .pz[aria-pressed=true] > i { background: var(--text); box-shadow: 0 0 0 1.4px #fff, 0 0 0 2.6px var(--text); }
 .pt { height: 60px; border-radius: 4px; background: none; }
 .on .pt { height: 72px; }
-.pt > i { position: absolute; left: 50%; top: 0; width: 40px; height: 40px; margin-left: -20px; background: url(assets/menus.svg) 0 -80px / 600px 130px no-repeat; }
+.pt > i { position: absolute; left: 50%; top: 0; width: 40px; height: 40px; margin-left: -20px; background: url(assets/menus.svg?v=51feb4) 0 -80px / 600px 130px no-repeat; }
 .pt[aria-pressed=true]::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; border-radius: 2px; background: var(--primary); }
 .ln { background: var(--sep); transition: top var(--d) var(--e), height var(--d) var(--e); }
 .pw { width: 34px; height: 34px; border-radius: 50%; background: none; }
@@ -173,11 +173,11 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 .gb { width: 40px; height: 40px; border-radius: 8px; }
 .gc { width: 40px; height: 40px; border-radius: 8px; background: none; }
 .gc > i { position: absolute; inset: 4px; border-radius: 8px; box-shadow: inset 0 0 0 1px #8f9090; }
-#mv { left: 26.5px; top: 24px; width: 426px; height: 240px; background: #d9d9d9 url(assets/map.svg) no-repeat; overflow: hidden; }
+#mv { left: 26.5px; top: 24px; width: 426px; height: 240px; background: #d9d9d9 url(assets/map.svg?v=5aefdb) no-repeat; overflow: hidden; }
 #mv i { position: absolute; box-shadow: inset 0 0 0 2px var(--primary); transition: left 200ms var(--e), top 200ms var(--e), width 200ms var(--e), height 200ms var(--e); }
 #mp { left: 304px; width: 81px; text-align: center; font-size: 24px; line-height: 48px; transition: top var(--d) var(--e); }
 .mz { background: none; }
-.mz > i { position: absolute; left: 50%; top: 10px; width: 40px; height: 40px; margin-left: -20px; background: url(assets/map-icons.svg) no-repeat; transition: top var(--d) var(--e), transform var(--d) var(--e); }
+.mz > i { position: absolute; left: 50%; top: 10px; width: 40px; height: 40px; margin-left: -20px; background: url(assets/map-icons.svg?v=76d7cb) no-repeat; transition: top var(--d) var(--e), transform var(--d) var(--e); }
 .on .mz > i { top: 4px; transform: scale(.8); }
 .mz .lb { position: absolute; left: 50%; top: 50px; }
 .mz::before, .mz .rp { content: ""; position: absolute; left: 50%; top: 0; width: 60px; height: 60px; border-radius: 50%; transform: translateX(-50%); }
@@ -404,7 +404,7 @@ function menus() {
   label($('#pcl'), PT.color[li]); at($('#pcl'), { left: 221, top: 168 });
   all('.pw').forEach((b, i) => { const c = (S.pt ? CUS : STD)[i], plus = c === '+'; at(b, { left: 221 + i % 6 * 50, top: (on ? 204 : 165) + Math.floor(i / 6) * 46 });
     b.classList.toggle('bd', !plus && (!!S.pt || c === 'ffffff')); b.style.setProperty('--r', S.pt ? '#898989' : '#000'); b.setAttribute('aria-pressed', !plus && S.pw[S.pt] === i); b.setAttribute('aria-label', plus ? '+' : '#' + c);
-    b.children[0].style.background = plus ? 'url(assets/menus.svg) -443px -87px / 600px 130px' : '#' + c; });
+    b.children[0].style.background = plus ? 'url(assets/menus.svg?v=51feb4) -443px -87px / 600px 130px' : '#' + c; });
   label($('#gsl'), BT.style[li]); at($('#gsl'), { left: 32, top: 24 }); label($('#gcl'), BT.color[li]); at($('#gcl'), { left: 32, top: 184 });
   all('#bgm .gb:not(.gp)').forEach((b, i) => { at(b, { left: 32 + i % 5 * 56, top: (on ? 60 : 24) + Math.floor(i / 5) * 48 }); b.setAttribute('aria-label', '底圖樣式 ' + (i + 1)); });
   at($('#gh'), { left: 32, top: on ? 168 : 132, width: 264, height: 1 });
