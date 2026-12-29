@@ -18,7 +18,9 @@ button:focus-visible { outline: none; }
 .kbd button:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; } /* 只在用 Tab 移動時顯示 */
 .wrap { max-width: 1440px; margin: 0 auto; padding: 24px 16px 48px; }
 h1 { margin: 0; font-size: clamp(24px, 3vw, 32px); line-height: 1.2; font-weight: 700; }
-.wrap > p { margin: 8px 0 16px; color: #4b5260; max-width: 90ch; }
+.wrap > p, .wrap > .notes { margin: 8px 0 16px; color: #4b5260; max-width: 90ch; }
+.notes { list-style: disc; padding-left: 1.25em; }
+.notes li + li { margin-top: 4px; }
 .ctl { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-bottom: 14px; align-items: center; }
 .ctl > div { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #4b5260; }
 .seg { display: flex; background: #dde0e7; border-radius: 999px; padding: 3px; }
@@ -211,7 +213,7 @@ button.rw { background: #eef1fc; }
 @media (prefers-reduced-motion: reduce) { .stage *, .stage *::before, .stage *::after { transition: none !important; animation: none !important; } }
 
 h2.t { margin: 0 0 4px; font-size: 22px; line-height: 1.3; }
-h2.t + p { margin: 0 0 12px; color: #4b5260; }
+h2.t + .notes { margin: 0 0 12px; color: #4b5260; }
 table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; }
 th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid #e2e5ea; font-weight: 400; }
 thead th { font-weight: 500; font-size: 14px; color: #4b5260; }
@@ -229,7 +231,7 @@ td .go:hover { box-shadow: inset 0 0 0 2px var(--primary); }
 <body>
 <div class="wrap">
   <h1>工具列圖示標籤</h1>
-  <p>於工具列圖示下方新增功能標籤，可於設定中切換顯示。<br>部分名稱超出寬度上限，可切換四種處理方式。PM 已同意採用「短名稱」（原方案 B）。<br>「兩行」與「隨文字加寬」為早期探討方案，僅套用於工具列，選單沿用短名稱。</p>
+  <ul class="notes"><li>於工具列圖示下方新增功能標籤，可於設定中切換顯示。</li><li>部分名稱超出寬度上限，可切換四種處理方式。</li><li>PM 已同意採用「短名稱」（原方案 B）。</li><li>「兩行」與「隨文字加寬」為早期探討方案，僅套用於工具列，選單沿用短名稱。</li></ul>
   <div class="ctl">
     <div>標籤 <span class="seg" data-k="on"><button data-v="0">關閉</button><button data-v="1">開啟</button></span></div>
     <div>工具列 <span class="seg" data-k="bar"><button data-v="std">預設</button><button data-v="cus">自訂</button></span></div>
@@ -241,9 +243,9 @@ td .go:hover { box-shadow: inset 0 0 0 2px var(--primary); }
   </div>
   <p id="note" aria-live="polite"></p>
   <div class="view" id="view"><div class="stage" id="stage"></div></div>
-  <p class="sm">設定頁的日文、英文為暫譯。<br>未提供選單的按鈕僅示範點按狀態。<br>自訂工具列為預覽，點選「編輯」可展開選單，不含編輯流程。</p>
+  <ul class="notes sm"><li>設定頁的日文、英文為暫譯。</li><li>未提供選單的按鈕僅示範點按狀態。</li><li>自訂工具列為預覽，點選「編輯」可展開選單，不含編輯流程。</li></ul>
   <h2 class="t">方案對照</h2>
-  <p id="sum"></p>
+  <ul class="notes" id="sum"></ul>
   <table><thead><tr><th>ID</th><th>日文</th><th>英文</th><th>位置</th></tr></thead><tbody id="tb"></tbody></table>
 </div>
 <script>
@@ -486,7 +488,7 @@ const pair = (a, b, lang, max) => {
 };
 const table = () => { $('#tb').innerHTML = SHORT.map((r, i) => `<tr><td>${r[0]}</td><td>${pair(NAME[r[1]][0], r[2], 'ja', r[5] ? MAX_POP : MAX)}</td><td>${pair(NAME[r[1]][1], r[3], 'en', r[5] ? MAX_POP : MAX)}</td><td><button class="go" data-r="${i}" aria-label="在畫面上看 ${r[0]}">${r[4]}</button></td></tr>`).join(''); };
 const cntJ = SHORT.filter(r => r[2]).length, cntE = SHORT.filter(r => r[3]).length;
-$('#sum').innerHTML = `共 ${cntJ + cntE} 個名稱超出寬度上限（日文 ${cntJ} 個、英文 ${cntE} 個），開啟「標示超出上限的名稱」後以黃底顯示。<br>短名稱依 PM 文案表，T04 待 PM 確認。<br>點選「位置」可於畫面中定位。<br>畫筆、背景與畫布導覽選單的名稱皆未超出上限，未列入本表。`;
+$('#sum').innerHTML = `<li>共 ${cntJ + cntE} 個名稱超出寬度上限（日文 ${cntJ} 個、英文 ${cntE} 個），開啟「標示超出上限的名稱」後以黃底顯示。</li><li>短名稱依 PM 文案表，T04 待 PM 確認。</li><li>點選「位置」可於畫面中定位。</li><li>畫筆、背景與畫布導覽選單的名稱皆未超出上限，未列入本表。</li>`;
 $('#tb').addEventListener('click', e => {
   const b = e.target.closest('.go'); if (!b) return; const r = SHORT[b.dataset.r];
   S.on = 1; S.bar = 'std'; S.setting = false; if (S.lang === 'zh' || !r[2 + LI()]) S.lang = r[2] ? 'ja' : 'en';
