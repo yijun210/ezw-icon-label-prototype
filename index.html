@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EZWrite 6 工具列圖示標籤</title>
-<meta name="claude:search" content="可點擊的電子白板工具列原型。可切換圖示標籤的顯示與日文、英文、中文，並比較名稱超出寬度上限時的兩種處理方式：省略中段，或採用短名稱。">
+<meta name="claude:search" content="可點擊的電子白板工具列原型。可切換圖示標籤的顯示與日文、英文、中文；名稱超出寬度上限時改用短名稱。">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,6 +26,7 @@ h1 { margin: 0; font-size: clamp(24px, 3vw, 32px); line-height: 1.2; font-weight
 .seg { display: flex; background: #dde0e7; border-radius: 999px; padding: 3px; }
 .seg button { padding: 0 16px; min-height: 40px; border-radius: 999px; font-size: 15px; color: #4b5260; white-space: nowrap; }
 .seg button[aria-pressed=true] { background: #fff; color: #1f2328; font-weight: 500; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.seg small { margin-left: 4px; font-size: 12px; font-weight: 400; }
 .seg button:disabled { opacity: .45; cursor: default; }
 .pill { min-height: 44px; padding: 0 16px; border-radius: 999px; background: #fff; font-size: 15px; box-shadow: inset 0 0 0 1px #cfd3dc; }
 .pill[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--primary); color: var(--accent); }
@@ -231,12 +232,11 @@ td .go:hover { box-shadow: inset 0 0 0 2px var(--primary); }
 <body>
 <div class="wrap">
   <h1>工具列圖示標籤</h1>
-  <ul class="notes"><li>於工具列圖示下方新增功能標籤，可於設定中切換顯示。</li><li>部分名稱超出寬度上限，可切換四種處理方式。</li><li>PM 已同意採用「短名稱」（原方案 B）。</li><li>「兩行」與「隨文字加寬」為早期探討方案，僅套用於工具列，選單沿用短名稱。</li></ul>
+  <ul class="notes"><li>於工具列圖示下方新增功能標籤，可於設定中切換顯示。</li><li>名稱超出寬度上限時，改用短名稱顯示。</li></ul>
   <div class="ctl">
     <div>標籤 <span class="seg" data-k="on"><button data-v="0">關閉</button><button data-v="1">開啟</button></span></div>
     <div>工具列 <span class="seg" data-k="bar"><button data-v="std">預設</button><button data-v="cus">自訂</button></span></div>
     <div>語言 <span class="seg" data-k="lang"><button data-v="ja">日文</button><button data-v="en">英文</button><button data-v="zh">中文</button></span></div>
-    <div>方案 <span class="seg" data-k="name"><button data-v="long">省略中段</button><button data-v="short">短名稱</button><button data-v="two">兩行</button><button data-v="wide">隨文字加寬</button></span></div>
     <div><span><i class="hl"></i>標示超出上限的名稱</span> <span class="seg" data-k="mark"><button data-v="0">關閉</button><button data-v="1">開啟</button></span></div>
     <button class="pill" id="slow" aria-pressed="false">慢動作</button>
     <button class="pill" id="full">全螢幕</button>
@@ -244,7 +244,7 @@ td .go:hover { box-shadow: inset 0 0 0 2px var(--primary); }
   <p id="note" aria-live="polite"></p>
   <div class="view" id="view"><div class="stage" id="stage"></div></div>
   <ul class="notes sm"><li>設定頁的日文、英文為暫譯。</li><li>未提供選單的按鈕僅示範點按狀態。</li><li>自訂工具列為預覽，點選「編輯」可展開選單，不含編輯流程。</li></ul>
-  <h2 class="t">方案對照</h2>
+  <h2 class="t">短名稱對照</h2>
   <ul class="notes" id="sum"></ul>
   <table><thead><tr><th>ID</th><th>日文</th><th>英文</th><th>位置</th></tr></thead><tbody id="tb"></tbody></table>
 </div>
@@ -267,7 +267,7 @@ const SHORT = [
   ['B15','float','フローティング',M,'工具箱選單','tool'], ['E02','strike',M,'Strikethrough','橡皮擦選單','eraser']
 ];
 NAME.drag = ['移動', 'Move', '移動']; NAME.more = ['編集', 'Edit', '編輯'];
-const isLong = k => S.lang !== 'zh' && typeof k === 'string' && SHORT.some(r => r[1] === k && r[2 + LI()]); // 這個語言的原名放不下
+const isLong = k => !!shortOf(k); // 這個語言的原名放不下
 const POP = {
   tool: { cols: [5, 5], off: [440, 80, 80, 20, 105, 20], on: [532, 100, 84, 16, 87, 20], items: [
     ['定規','Ruler','尺'],['分度器','Protractor','量角器'],['コンパス','Compass','圓規'],['三角定規','Set square','三角板'],['電卓','Calculator','計算機'],['単位換算','Unit converter','單位換算'],['EZMath','EZMath','EZMath'],['タイマー','Timer','計時器'],['ストップウォッチ','Stopwatch','碼表'],['スコアボード','Scoreboard','記分板'],['抽選','Random draw','抽籤'],['チーム投稿','Team post','分割畫布'],['ルーレット','Spinner','轉盤'],['スクロールボード','Scroll','卷軸畫布'],'float',['Google マップ','Google map','Map'],['Google ドライブ','Google drive','Drive'],['Chrome','Chrome','Chrome'],['AI Quiz','AI Quiz','AI Quiz'],['スポットライト','Spotlight','聚光燈']],
@@ -299,19 +299,13 @@ const SET = {
 };
 const LINE = ['menu','rec','invite','present','paste','undo','redo','bg','prev','add','map'], COLOR = ['select','pen','eraser','text','insert','import','tool'];
 const S = { mark: 0, on: 1, bar: 'std', lang: 'ja', name: 'short', tool: 'pen', open: '', er: 1, pen: 0, pz: 3, pt: 0, pw: [23, 5], pm: false, zoom: 75, setting: false };
-const LI = () => ['ja','en','zh'].indexOf(S.lang);
-// 兩行方案的斷行；沒列到的名稱一行就放得下
-const TWO = {
-  ja: { invite: 'クラウド\nホワイト...', present: 'プレゼン\nモード', text: 'テキスト\n挿入', insert: 'オブジェクト\n挿入', import: 'ファイル\n読み込み', tool: 'ツール\nボックス', map: 'ページ\nマップ' },
-  en: { invite: 'Create cloud\nwhiteboard', present: 'Presentation\nmode', insert: 'Insert\nobjects', bg: 'Change\nbackground', prev: 'Previous\npage', add: 'Add new\npage', map: 'Preview\ncanvas' }, zh: {}
-};
-const isTwo = () => S.on && S.name === 'two' && S.lang !== 'zh', isWide = () => S.on && S.name === 'wide';
+const LI = () => ['ja','en','zh','de','fr','ru'].indexOf(S.lang);
+const isEU = () => LI() > 2, rawOf = x => (Array.isArray(x) ? x : NAME[x])[LI()], fullOf = x => rawOf(x)?.split('|')[0];
+const shortOf = x => isEU() ? rawOf(x)?.split('|')[1] : LI() < 2 && typeof x === 'string' ? SHORT.find(r => r[1] === x)?.[2 + LI()] : null;
+const TWO = {};
+const isTwo = () => S.on && S.name === 'two' && LI() < 2, isWide = () => S.on && S.name === 'wide' && !isEU();
 const barName = k => isTwo() ? TWO[S.lang][k] ?? NAME[k][LI()] : isWide() ? NAME[k][LI()] : nameOf(k);
-const nameOf = x => {
-  if (Array.isArray(x)) return x[LI()];
-  if (S.name !== 'long' && S.lang !== 'zh') { const r = SHORT.find(r => r[1] === x), v = r && r[2 + LI()]; if (v) return v; }
-  return NAME[x][LI()];
-};
+const nameOf = x => S.name !== 'long' && shortOf(x) || fullOf(x);
 const pos = (el, c, r, pad = 8) => { el.style.backgroundPosition = `${-c * 64 - pad}px ${-r * 64 - pad}px`; };
 const cell = (k, cls = '') => `<button class="c ${cls}" data-b="${k}"><span class="i">${k === 'num' ? '1/1' : ''}</span><span class="l"></span></button>`, dv = '<span class="dv"></span>';
 const cells = (s, cls) => s.split(' ').map(k => k === '|' ? dv : cell(k, k === 'num' ? 'num' : cls)).join('');
@@ -366,7 +360,7 @@ function more() {
   const lines = all('.ln', el), heads = all('.hd', el), cs = all('.c', el); let y = on ? 92 : 96, j = 0;
   MORE.forEach(([k, a], s) => {
     Object.assign(lines[s].style, { left: x0 + 'px', top: y + 'px', width: (on ? 700 : 392) + 'px' });
-    heads[s].textContent = NAME[k][li]; Object.assign(heads[s].style, { left: (on ? 32 : 24) + 'px', top: y + (on ? 17 : 14) + 'px' });
+    heads[s].textContent = fullOf(k); Object.assign(heads[s].style, { left: (on ? 32 : 24) + 'px', top: y + (on ? 17 : 14) + 'px' });
     a.forEach((o, i) => { const c = cs[j++];
       Object.assign(c.style, { left: x0 + i % n * w + 'px', top: y + (on ? 53 : 40) + Math.floor(i / n) * h + 'px', width: (on ? 100 : 72) + 'px', height: (on ? 68 : 72) + 'px' });
       if (o.k === 'text') c.children[0].style.backgroundPosition = '-144px 0'; else icon(c.children[0], o.k, o.i);
@@ -380,7 +374,7 @@ function render() {
   meas.font = `12px ${getComputedStyle(st).fontFamily}`;
   all('.bar .c').forEach(c => {
     const k = c.dataset.b, color = COLOR.includes(k), sel = color ? S.tool === k : S.open === k;
-    c.classList.toggle('sel', sel); label(c.children[1], barName(k), isTwo() || isWide() ? 0 : k === 'num' ? 108 : MAX); c.style.width = isWide() ? cw(k) + 'px' : ''; c.children[1].classList.toggle('long', isLong(k)); c.title = NAME[k][LI()] ?? '缺字串'; c.setAttribute('aria-label', c.title);
+    c.classList.toggle('sel', sel); label(c.children[1], barName(k), isTwo() || isWide() ? 0 : k === 'num' ? 108 : MAX); c.style.width = isWide() ? cw(k) + 'px' : ''; c.children[1].classList.toggle('long', isLong(k)); c.title = fullOf(k) ?? '缺字串'; c.setAttribute('aria-label', c.title);
     if (k === 'drag' || k === 'more') c.children[0].style.backgroundPosition = (k === 'drag' ? 0 : sel ? -96 : -48) + 'px 0';
     else if (k !== 'num') pos(c.children[0], (color ? COLOR : LINE).indexOf(k), (color ? 2 : 0) + (sel ? 1 : 0));
   });
@@ -407,10 +401,10 @@ function render() {
   const t = SET[S.lang]; $('#dlg h2').textContent = t[0]; $('#dlg h3').textContent = t[1]; $('#cls').textContent = t[2]; $('#dlg').setAttribute('aria-label', t[0]);
   all('.rw').forEach((r, i) => { r.style.top = 154 + i * 84 + 'px'; r.children[0].innerHTML = t[3 + i] + (i === 2 ? '<small>Education</small>' : ''); });
   $('#sw i').classList.toggle('y', !!S.on); $('#sw').setAttribute('aria-checked', !!S.on);
-  all('.seg').forEach(s => all('button', s).forEach(b => { b.setAttribute('aria-pressed', String(S[s.dataset.k]) === b.dataset.v); if (['name', 'mark'].includes(s.dataset.k)) b.disabled = !S.on || S.lang === 'zh'; }));
+  all('.seg').forEach(s => all('button', s).forEach(b => { const eu = s.dataset.k === 'name' && isEU(); b.setAttribute('aria-pressed', (eu && S.name !== 'long' ? 'short' : String(S[s.dataset.k])) === b.dataset.v); if (['name', 'mark'].includes(s.dataset.k)) b.disabled = !S.on || S.lang === 'zh' || eu && ['two', 'wide'].includes(b.dataset.v); }));
   document.body.classList.toggle('mark', !!S.mark);
   const cut = all((S.bar === 'cus' ? '.bar:not(#main)' : '.bar:not(#cbar)') + ' .l.long').length, hint = S.mark ? `工具列有 ${cut} 個名稱超出寬度上限（黃底標示）` : `工具列有 ${cut} 個名稱超出寬度上限`;
-  $('#note').textContent = !S.on ? '標籤關閉：維持現況，僅顯示圖示。' : S.lang === 'zh' ? '中文名稱皆未超出寬度上限，各方案結果相同。' : S.name === 'long' ? `省略中段：${hint}，省略中段顯示。` : S.name === 'short' ? `短名稱：${hint}，改用短名稱。` : S.name === 'two' ? `兩行：${hint}，改為兩行顯示。工具列高度由 84 增至 100。` : `隨文字加寬：${hint}，改為加寬按鈕。各按鈕寬度不一，切換語言時位置會偏移。`;
+  $('#note').textContent = !S.on ? '標籤關閉：維持現況，僅顯示圖示。' : S.lang === 'zh' ? '中文名稱皆未超出寬度上限。' : `${hint}，改用短名稱。`;
 }
 
 function menus() {
@@ -437,7 +431,7 @@ function menus() {
   const mm = $('#mapm'), vw = Math.min(426, 213 * 75 / S.zoom), vh = Math.min(240, 120 * 75 / S.zoom); mm.classList.toggle('open', S.open === 'map');
   at(mm, { left: 1424, bottom: bot(), width: 479, height: on ? 362 : 356 });
   at($('#mv i'), { left: 203 - vw / 2, top: 136 - vh / 2, width: vw, height: vh }); $('#mp').textContent = S.zoom + '%'; at($('#mp'), { top: on ? 280 : 286 });
-  all('.mz').forEach((b, i) => { const m = MAPB[i]; at(b, { left: on ? m[3] : m[5], top: 280, width: on ? m[4] : 60, height: on ? 66 : 60 }); label(b.children[1], m[li], m[4] - 4); b.setAttribute('aria-label', m[li]); });
+  all('.mz').forEach((b, i) => { const m = MAPB[i]; at(b, { left: on ? m[3] : m[5], top: 280, width: on ? m[4] : 60, height: on ? 66 : 60 }); const x = li < 3 ? m : { [li]: EU_MAP[i][li - 3] }, [f, s] = x[li].split('|'); label(b.children[1], S.name !== 'long' && s || f, m[4] - 4); b.children[1].classList.toggle('long', !!s); b.setAttribute('aria-label', f); });
   $('#gi').textContent = BT.img[li] ?? '（缺字串）'; at($('#gi'), { top: on ? 348 : 281 });
 }
 
@@ -484,20 +478,20 @@ addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (document.
 
 const pair = (a, b, lang, max) => {
   meas.font = lang === 'ja' ? '12px "Noto Sans JP", sans-serif' : '12px Roboto, sans-serif';
-  return `<span lang="${lang}"${b ? ' class="long"' : ''}>${a}</span>${b ? `<span class="ab"><i>省略</i><span lang="${lang}">${middle(a, max)}</span></span><span class="ab"><i>短名稱</i><span lang="${lang}">${b}</span></span>` : '<span class="ok">未超出上限</span>'}`;
+  return `<span lang="${lang}"${b ? ' class="long"' : ''}>${a}</span>${b ? `<span class="ab"><i>短名稱</i><span lang="${lang}">${b}</span></span>` : '<span class="ok">未超出上限</span>'}`;
 };
 const table = () => { $('#tb').innerHTML = SHORT.map((r, i) => `<tr><td>${r[0]}</td><td>${pair(NAME[r[1]][0], r[2], 'ja', r[5] ? MAX_POP : MAX)}</td><td>${pair(NAME[r[1]][1], r[3], 'en', r[5] ? MAX_POP : MAX)}</td><td><button class="go" data-r="${i}" aria-label="在畫面上看 ${r[0]}">${r[4]}</button></td></tr>`).join(''); };
 const cntJ = SHORT.filter(r => r[2]).length, cntE = SHORT.filter(r => r[3]).length;
 $('#sum').innerHTML = `<li>共 ${cntJ + cntE} 個名稱超出寬度上限（日文 ${cntJ} 個、英文 ${cntE} 個），開啟「標示超出上限的名稱」後以黃底顯示。</li><li>短名稱依 PM 文案表，T04 待 PM 確認。</li><li>點選「位置」可於畫面中定位。</li><li>畫筆、背景與畫布導覽選單的名稱皆未超出上限，未列入本表。</li>`;
 $('#tb').addEventListener('click', e => {
   const b = e.target.closest('.go'); if (!b) return; const r = SHORT[b.dataset.r];
-  S.on = 1; S.bar = 'std'; S.setting = false; if (S.lang === 'zh' || !r[2 + LI()]) S.lang = r[2] ? 'ja' : 'en';
+  S.on = 1; S.bar = 'std'; S.setting = false; if (LI() > 1 || !r[2 + LI()]) S.lang = r[2] ? 'ja' : 'en';
   S.open = r[5] || ''; if (r[5]) S.tool = r[5]; render();
   VIEW.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   const c = $(`#stage .c[data-b="${r[1]}"]`); c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit');
 });
 const boot = () => { render(); table(); };
-boot(); document.fonts?.ready.then(boot);
+boot(); document.fonts?.ready.then(boot); document.fonts?.addEventListener('loadingdone', render); // 換語言才載入的字型，載完重算寬度
 }
 </script>
 </body>
