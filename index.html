@@ -27,7 +27,7 @@ h1 { margin: 0; font-size: clamp(24px, 3vw, 32px); line-height: 1.2; font-weight
 .seg button:disabled { opacity: .45; cursor: default; }
 .pill { min-height: 44px; padding: 0 16px; border-radius: 999px; background: #fff; font-size: 15px; box-shadow: inset 0 0 0 1px #cfd3dc; }
 .pill[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--primary); color: var(--accent); }
-.view { position: relative; aspect-ratio: 16/9; overflow: hidden; border-radius: 12px; background: var(--canvas); box-shadow: 0 6px 24px rgba(20,30,60,.14); }
+.view { position: relative; aspect-ratio: 16/9; overflow: clip; border-radius: 12px; background: var(--canvas); box-shadow: 0 6px 24px rgba(20,30,60,.14); }
 .view:fullscreen, body.full .view { border-radius: 0; aspect-ratio: auto; }
 body.full .view { position: fixed; inset: 0; z-index: 9; }
 .stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; background: var(--canvas); color: var(--text); font-family: Roboto, "Noto Sans TC", sans-serif; user-select: none; }
@@ -77,7 +77,7 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 .pop:not(#eraser) .c .rp { width: 72px; height: 72px; }
 .on .pop:not(#eraser) .c .rp { top: 24px; width: 60px; height: 60px; }
 .on #eraser .c .rp { top: 30px; }
-#menu .rp, #cls .rp { left: 0; top: 0; width: 100%; height: 100%; border-radius: inherit; transform: none; }
+#menu .rp, #cls .rp, #edit .rp { left: 0; top: 0; width: 100%; height: 100%; border-radius: inherit; transform: none; }
 .num .i { background: #f1f1f1; width: 108px; height: 40px; margin: -20px -54px; border-radius: 20px; transform: none; font: 24px/40px Roboto, sans-serif; text-align: center; }
 .l { position: absolute; left: 50%; top: 57px; max-width: 64px; transform: translate(-50%, 8px); opacity: 0; font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity calc(var(--d)*.5) linear, transform var(--d) var(--e); }
 .num .l { max-width: 108px; }
@@ -97,9 +97,26 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 .pop .i, .on .pop .c .i { top: 50%; transform: none; }
 .pop .i { border-radius: 0; }
 .on .pop .c .i { top: 24px; }
-#tool .c[data-i="15"] .i { background-image: url(assets/google.svg); background-size: 144px 48px; background-position: 0px 0 !important; }
-#tool .c[data-i="16"] .i { background-image: url(assets/google.svg); background-size: 144px 48px; background-position: -48px 0 !important; }
-#tool .c[data-i="17"] .i { background-image: url(assets/google.svg); background-size: 144px 48px; background-position: -96px 0 !important; }
+.gg .i { background-image: url(assets/google.svg); background-size: 144px 48px; }
+/* 自訂工具列與更多選單，尺寸取自 Figma 3-5 */
+#cbar { left: 960px; transform: translateX(-50%); padding: 0 12px; gap: 0; display: none; }
+.on #cbar { padding: 0 12px; }
+.cus #cbar { display: flex; }
+.cus #main { display: none; }
+#cbar .dv { width: 17px; }
+.on #cbar .dv { width: 9px; }
+#cbar .color + .color { margin-left: 4px; transition: margin var(--d) var(--e); }
+.on #cbar .color + .color { margin-left: 0; }
+.xx .i { background-image: url(assets/custom.svg); background-size: 192px 48px; }
+#cbar .c[data-b=drag] { width: 40px; }
+.on #cbar .c[data-b=drag] { width: 64px; }
+#stage:not(.on) #cbar .c[data-b=drag] .i { transform: scale(.833); }
+#stage:not(.on) #cbar .c[data-b=drag] .rp { width: 40px; height: 40px; }
+#more > .ln, #more > .hd, #edit { position: absolute; }
+#more > .hd { font-size: 16px; line-height: 24px; white-space: nowrap; transition: left var(--d) var(--e), top var(--d) var(--e); }
+#more > .ln { height: 1px; background: var(--sep); }
+#edit { left: 50%; transform: translateX(-50%); height: 56px; padding: 0 24px; border-radius: 28px; box-shadow: inset 0 0 0 2px var(--primary); color: var(--accent); font-size: 24px; white-space: nowrap; }
+@media (hover: hover) { #edit:hover { background: rgba(0,0,0,.1); } }
 .pop .l { top: 52px; max-width: 96px; }
 #eraser .i { transform: scale(1.25); border-radius: 50%; }
 .on #eraser .c .i { top: 30px; transform: scale(1.25); }
@@ -209,6 +226,7 @@ td .go:hover { box-shadow: inset 0 0 0 2px var(--primary); }
   <p>於工具列圖示下方新增功能標籤，可於設定中切換顯示。部分名稱超出寬度上限，以下比較兩種處理方式：方案 A 省略中段、方案 B 採用短名稱。PM 已同意採用方案 B。</p>
   <div class="ctl">
     <div>標籤 <span class="seg" data-k="on"><button data-v="0">關閉</button><button data-v="1">開啟</button></span></div>
+    <div>工具列 <span class="seg" data-k="bar"><button data-v="std">預設</button><button data-v="cus">自訂</button></span></div>
     <div>語言 <span class="seg" data-k="lang"><button data-v="ja">日文</button><button data-v="en">英文</button><button data-v="zh">中文</button></span></div>
     <div>方案 <span class="seg" data-k="name"><button data-v="long">A 省略中段</button><button data-v="short">B 短名稱</button></span></div>
     <div><span><i class="hl"></i>標示超出上限的名稱</span> <span class="seg" data-k="mark"><button data-v="0">關閉</button><button data-v="1">開啟</button></span></div>
@@ -217,7 +235,7 @@ td .go:hover { box-shadow: inset 0 0 0 2px var(--primary); }
   </div>
   <p id="note" aria-live="polite"></p>
   <div class="view" id="view"><div class="stage" id="stage"></div></div>
-  <p class="sm">「（缺字串）」表示字串表未收錄該名稱。設定頁的日文、英文為暫譯。未提供選單的按鈕僅示範點按狀態。</p>
+  <p class="sm">「（缺字串）」表示字串表未收錄該名稱。設定頁的日文、英文為暫譯。未提供選單的按鈕僅示範點按狀態。自訂工具列為預覽，點選「更多」可展開選單，不含編輯流程。</p>
   <h2 class="t">方案對照</h2>
   <p id="sum"></p>
   <table><thead><tr><th>ID</th><th>日文</th><th>英文</th><th>位置</th></tr></thead><tbody id="tb"></tbody></table>
@@ -240,6 +258,7 @@ const SHORT = [
   ['N03','bg',M,'Background','右側'], ['N04','prev',M,'Previous','右側'], ['N06','add',M,'Add page','右側'], ['N07','map','マップ','Preview','右側'],
   ['B15','float','フローティング',M,'工具箱選單','tool'], ['E02','strike',M,'Strikethrough','橡皮擦選單','eraser']
 ];
+NAME.drag = [M, M, '移動']; NAME.more = [M, M, '更多'];
 const isLong = k => S.lang !== 'zh' && typeof k === 'string' && SHORT.some(r => r[1] === k && r[2 + LI()]); // 這個語言的原名放不下
 const POP = {
   tool: { cols: [5, 5], off: [440, 80, 80, 20, 105, 20], on: [532, 100, 84, 16, 87, 20], items: [
@@ -249,6 +268,11 @@ const POP = {
   import: { cols: [5, 5], off: [432, 80, 72, 16, 12, 12], on: [532, 100, 84, 16, 20, 20], items: [['カメラ','Camera','相機'],['画像','Image','圖片'],['PDF','PDF','PDF'],['ボードファイル','Whiteboard','電子白板檔案'],['動画','Video','影片'],['音声','Sound','音訊'],['3D モデル','3D model','3D物件'],['H5P','H5P','H5P'],['Webリンク','URL','連結'],['YouTube','YouTube','YouTube'],['Google スライド','Google Slides','Google Slides']], at: i => [i + 6, 6] },
   eraser: { cols: [3, 3], off: [220, 68, 68, 8, 8, 8], on: [332, 100, 78, 16, 14, 20], items: ['strike',['部分消去','Finger eraser','部分擦拭'],['すべて消去','Erase all','全部清除']], at: (i, sel) => [2 + i + (sel ? 3 : 0), 7] }
 };
+// 更多選單沿用三個選單的項目：匯入檔案沒有 3D 模型；Drive 只放在匯入檔案，工具箱不重複放
+const EDIT = [M, M, '編輯自訂工具列'];
+const pick = (k, skip) => POP[k].items.map((x, i) => ({ x, k, i })).filter(o => o.i !== skip);
+const MORE = [['insert', [{ x: ['テキスト','Text','文字框'], k: 'text' }, ...pick('insert')]], ['import', pick('import', 6)], ['tool', pick('tool', 16)]];
+const gg = (k, i) => k === 'tool' && i > 14 && i < 18 ? i - 14 : 0; // Google 圖示在 google.svg 的第幾個
 // 畫筆與背景選單，範圍照 UI Flow 17.8.6、17.8.11
 const PENS = [['通常のペン','Pen','一般筆'],['マーカー','Highlighter','螢光筆'],['デュアルペン','Dual pen','雙色筆'],['ブラシ','Brush','筆刷'],['EZ ペン','EZ pen','EZ pen']];
 const PT = { mode: ['シングルペンモード','Single pen mode','單筆模式'], size: ['太さ','Thickness','粗細'], tabs: [['標準色','Standard colors','基本色'],['カスタム色','Custom colors','自訂色']], color: ['ペンの色','Color','顏色'] };
@@ -266,7 +290,7 @@ const SET = {
   zh: ['設定','一般','關閉','NFC感應啟動','顯示浮動圓點','Whiteboard mode','顯示畫布輔助線','顯示圖示名稱','浮水印設定']
 };
 const LINE = ['menu','rec','invite','present','paste','undo','redo','bg','prev','add','map'], COLOR = ['select','pen','eraser','text','insert','import','tool'];
-const S = { mark: 0, on: 1, lang: 'ja', name: 'short', tool: 'pen', open: '', er: 1, pen: 0, pz: 3, pt: 0, pw: [23, 5], pm: false, zoom: 75, setting: false };
+const S = { mark: 0, on: 1, bar: 'std', lang: 'ja', name: 'short', tool: 'pen', open: '', er: 1, pen: 0, pz: 3, pt: 0, pw: [23, 5], pm: false, zoom: 75, setting: false };
 const LI = () => ['ja','en','zh'].indexOf(S.lang);
 const nameOf = x => {
   if (Array.isArray(x)) return x[LI()];
@@ -280,9 +304,11 @@ const cells = (s, cls) => s.split(' ').map(k => k === '|' ? dv : cell(k, k === '
 $('#stage').innerHTML = `<div id="scrim"></div>
 <div class="left"><div class="bar">${cells('menu | rec invite present')}</div><div class="bar" id="paste">${cell('paste')}</div></div>
 <div class="bar" id="main">${cells(COLOR.join(' '), 'color')}</div>
+<div class="bar" id="cbar">${cell('drag', 'xx')}${dv}${cells('select pen eraser', 'color')}${dv}${cell('more', 'xx')}</div>
 <div class="bar" id="right">${cells('undo redo bg prev num add | map')}</div>
 <div class="pop" id="menu">${MENU.map((_, i) => `<button class="mi" data-m="${i}"><i></i><span></span></button>`).join('')}</div>
-${Object.entries(POP).map(([k, p]) => `<div class="pop" id="${k}">${k === 'tool' ? TABS.map((_, i) => `<span class="tab ${i ? '' : 'sel'}"><i></i><span></span></span>`).join('') : ''}${p.items.map((x, i) => `<button class="c" data-p="${k}" data-i="${i}"${typeof x === 'string' ? ` data-b="${x}"` : ''}><span class="i"></span><span class="l"></span></button>`).join('')}</div>`).join('')}
+${Object.entries(POP).map(([k, p]) => `<div class="pop" id="${k}">${k === 'tool' ? TABS.map((_, i) => `<span class="tab ${i ? '' : 'sel'}"><i></i><span></span></span>`).join('') : ''}${p.items.map((x, i) => `<button class="c${gg(k, i) ? ' gg' : ''}" data-p="${k}" data-i="${i}"${typeof x === 'string' ? ` data-b="${x}"` : ''}><span class="i"></span><span class="l"></span></button>`).join('')}</div>`).join('')}
+<div class="pop" id="more"><button id="edit"></button>${MORE.map(([, a]) => `<span class="ln"></span><span class="hd"></span>${a.map(o => `<button class="c${o.k === 'text' ? ' xx' : gg(o.k, o.i) ? ' gg' : ''}" data-p="more"><span class="i"></span><span class="l"></span></button>`).join('')}`).join('')}</div>
 <div class="pop" id="penm"><button id="psw" role="switch"></button><span id="pmode"></span>${PENS.map((_, i) => `<button class="pb pc" data-n="pen" data-v="${i}"></button>`).join('')}${PENS.map(() => '<span class="lb ct pl"></span>').join('')}<span class="lb ct" id="pzl"></span>${[4,8,12,16,20,24].map((d, i) => `<button class="pb pz" data-n="pz" data-v="${i}" aria-label="${d}"><i style="width:${d}px;height:${d}px"></i></button>`).join('')}<span class="ln" id="pv"></span><span class="ln" id="ph"></span>${[0, 1].map(i => `<button class="pb pt" data-n="pt" data-v="${i}"><i style="background-position-x:${-48 * i}px"></i></button><span class="lb ct ptl"></span>`).join('')}<span class="lb hd" id="pcl"></span>${STD.map((_, i) => `<button class="pb pw" data-n="pw" data-v="${i}"><i></i></button>`).join('')}</div>
 <div class="pop" id="bgm"><span class="lb hd" id="gsl"></span>${[0,1,2,3,4,5,6].map(i => `<button class="pb gb" style="background-position:${-100 - 48 * i}px -80px"></button>`).join('')}<span class="ln" id="gh"></span><span class="lb hd" id="gcl"></span>${BGC.map(c => c === '+' ? '<button class="pb gb gp" style="background-position:-436px -80px"></button>' : `<button class="pb gc"><i style="background:#${c}"></i></button>`).join('')}<button class="pb" id="gi"></button></div>
 <div class="pop" id="mapm"><div id="mv"><i></i></div>${MAPB.map((_, i) => `<button class="pb mz" data-n="map" data-v="${i}"><i style="background-position-x:${-40 * i}px"></i><span class="lb ct"></span></button>`).join('')}<span id="mp"></span></div>
@@ -305,29 +331,48 @@ function label(el, t, max) {
   const v = t == null ? '（缺字串）' : max ? middle(t, max) : t;
   el.textContent = v; el.classList.toggle('miss', t == null); el.classList.toggle('cut', t != null && v !== t);
 }
+const mid = i => S.bar === 'cus' ? (S.on ? 884 + i * 72 : 866 + i * 84) : S.on ? 743 + i * 72 : 707 + i * 84; // 主工具的中心
+const icon = (el, k, i, sel) => { const g = gg(k, i); if (g) el.style.backgroundPosition = 48 - 48 * g + 'px 0'; else pos(el, ...POP[k].at(i, sel)); };
+function more() {
+  const on = S.on, li = LI(), el = $('#more'), n = on ? 7 : 5, w = on ? 100 : 80, h = on ? 80 : 72, x0 = on ? 16 : 24;
+  el.classList.toggle('open', S.open === 'more');
+  Object.assign(el.style, { left: (on ? 743 : 901) + 'px', bottom: (on ? 120 : 116) + 'px', width: (on ? 732 : 440) + 'px', height: (on ? 747 : 848) + 'px' });
+  $('#edit').textContent = EDIT[li] ?? '（缺字串）'; $('#edit').style.top = (on ? 20 : 24) + 'px';
+  const lines = all('.ln', el), heads = all('.hd', el), cs = all('.c', el); let y = on ? 92 : 96, j = 0;
+  MORE.forEach(([k, a], s) => {
+    Object.assign(lines[s].style, { left: x0 + 'px', top: y + 'px', width: (on ? 700 : 392) + 'px' });
+    heads[s].textContent = NAME[k][li]; Object.assign(heads[s].style, { left: (on ? 32 : 24) + 'px', top: y + (on ? 17 : 14) + 'px' });
+    a.forEach((o, i) => { const c = cs[j++];
+      Object.assign(c.style, { left: x0 + i % n * w + 'px', top: y + (on ? 53 : 40) + Math.floor(i / n) * h + 'px', width: (on ? 100 : 72) + 'px', height: (on ? 68 : 72) + 'px' });
+      if (o.k === 'text') c.children[0].style.backgroundPosition = '-144px 0'; else icon(c.children[0], o.k, o.i);
+      label(c.children[1], nameOf(o.x), MAX_POP); c.children[1].classList.toggle('long', isLong(o.x)); c.setAttribute('aria-label', nameOf(o.x) ?? '缺字串'); });
+    y += (on ? 53 : 40) + Math.ceil(a.length / n) * h + (on ? 4 : 16);
+  });
+}
 function render() {
   const st = $('#stage'), n = S.on ? 'on' : 'off';
-  st.dataset.lang = S.lang; st.classList.toggle('on', !!S.on); st.classList.toggle('setting', S.setting);
+  st.dataset.lang = S.lang; st.classList.toggle('on', !!S.on); st.classList.toggle('setting', S.setting); st.classList.toggle('cus', S.bar === 'cus');
   meas.font = `12px ${getComputedStyle(st).fontFamily}`;
   all('.bar .c').forEach(c => {
     const k = c.dataset.b, color = COLOR.includes(k), sel = color ? S.tool === k : S.open === k;
-    c.classList.toggle('sel', sel); label(c.children[1], nameOf(k), k === 'num' ? 108 : MAX); c.children[1].classList.toggle('long', isLong(k)); c.title = NAME[k][LI()]; c.setAttribute('aria-label', NAME[k][LI()]);
-    if (k !== 'num') pos(c.children[0], (color ? COLOR : LINE).indexOf(k), (color ? 2 : 0) + (sel ? 1 : 0));
+    c.classList.toggle('sel', sel); label(c.children[1], nameOf(k), k === 'num' ? 108 : MAX); c.children[1].classList.toggle('long', isLong(k)); c.title = NAME[k][LI()] ?? '缺字串'; c.setAttribute('aria-label', c.title);
+    if (k === 'drag' || k === 'more') c.children[0].style.backgroundPosition = (k === 'drag' ? 0 : sel ? -96 : -48) + 'px 0';
+    else if (k !== 'num') pos(c.children[0], (color ? COLOR : LINE).indexOf(k), (color ? 2 : 0) + (sel ? 1 : 0));
   });
   for (const [k, p] of Object.entries(POP)) {
     const el = $('#' + k), g = p[n], cols = p.cols[S.on], rows = Math.ceil(p.items.length / cols), i0 = COLOR.indexOf(k);
     const H = g[4] + rows * g[2] + g[5] - (S.on && k !== 'eraser' ? 16 : 0);
-    const cx = S.on ? 691 + 16 + i0 * 72 + 36 : 643 + 24 + i0 * 84 + 40;
+    const cx = mid(i0);
     Object.assign(el.style, { width: g[0] + 'px', height: H + 'px', left: cx - g[0] / 2 + 'px', bottom: (S.on ? 124 : 116) + 'px' });
     el.classList.toggle('open', S.open === k);
     all('.c', el).forEach((c, i) => {
       const sel = k === 'eraser' && S.er === i, x = p.items[i];
       Object.assign(c.style, { left: g[3] + i % cols * g[1] + 'px', top: g[4] + Math.floor(i / cols) * g[2] + 'px', width: g[1] + 'px', height: (S.on && k !== 'eraser' ? 68 : g[2]) + 'px' });
-      c.classList.toggle('sel', sel); pos(c.children[0], ...p.at(i, sel)); label(c.children[1], nameOf(x), MAX_POP); c.children[1].classList.toggle('long', isLong(x));
+      c.classList.toggle('sel', sel); icon(c.children[0], k, i, sel); label(c.children[1], nameOf(x), MAX_POP); c.children[1].classList.toggle('long', isLong(x));
       c.setAttribute('aria-label', nameOf(x) ?? '缺字串');
     });
   }
-  menus();
+  menus(); more();
   all('.tab').forEach((t, i) => { t.style.left = (S.on ? 16 + i * 250 : 24 + i * 84) + 'px'; pos(t.children[0], i, 7, 12); label(t.children[1], TABS[i][LI()]); });
   meas.font = `16px ${getComputedStyle(st).fontFamily}`;
   const mw = 84 + Math.max(...MENU.map(m => meas.measureText(m[LI()] ?? '（缺字串）').width));
@@ -339,14 +384,14 @@ function render() {
   $('#sw i').classList.toggle('y', !!S.on); $('#sw').setAttribute('aria-checked', !!S.on);
   all('.seg').forEach(s => all('button', s).forEach(b => { b.setAttribute('aria-pressed', String(S[s.dataset.k]) === b.dataset.v); if (['name', 'mark'].includes(s.dataset.k)) b.disabled = !S.on || S.lang === 'zh'; }));
   document.body.classList.toggle('mark', !!S.mark);
-  const cut = all('.bar .l.long').length, hint = S.mark ? `工具列有 ${cut} 個名稱超出寬度上限（黃底標示）` : `工具列有 ${cut} 個名稱超出寬度上限`;
+  const cut = all((S.bar === 'cus' ? '.bar:not(#main)' : '.bar:not(#cbar)') + ' .l.long').length, hint = S.mark ? `工具列有 ${cut} 個名稱超出寬度上限（黃底標示）` : `工具列有 ${cut} 個名稱超出寬度上限`;
   $('#note').textContent = !S.on ? '標籤關閉：維持現況，僅顯示圖示。' : S.lang === 'zh' ? '中文名稱皆未超出寬度上限，兩方案結果相同。' : S.name === 'long' ? `方案 A：${hint}，省略中段顯示。` : `方案 B：${hint}，改用短名稱。`;
 }
 
 function menus() {
   const on = S.on, li = LI(), at = (el, o) => Object.assign(el.style, Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v + 'px'])));
   const pm = $('#penm'), bm = $('#bgm'); pm.classList.toggle('open', S.open === 'pen'); bm.classList.toggle('open', S.open === 'bg');
-  at(pm, { left: (on ? 815 : 791) - 264, bottom: on ? 124 : 116, width: 528, height: on ? 542 : 441.5 });
+  at(pm, { left: mid(1) - 264, bottom: on ? 124 : 116, width: 528, height: on ? 542 : 441.5 });
   at(bm, { left: (on ? 1517 : 1523) - 163.5, bottom: on ? 124 : 116, width: 327, height: on ? 416 : 349 });
   label($('#pmode'), PT.mode[li]); $('#psw').setAttribute('aria-checked', S.pm); $('#psw').setAttribute('aria-label', PT.mode[li]);
   all('.pc').forEach((b, i) => { const y = 80 + i * (on ? 88 : 68), sel = S.pen === i, l = all('.pl')[i]; at(b, { top: y }); b.style.backgroundPosition = `${-112 * i}px 0`; b.setAttribute('aria-pressed', sel); b.setAttribute('aria-label', PENS[i][li] ?? '缺字串');
@@ -385,13 +430,14 @@ $('#stage').addEventListener('click', e => {
     else if (b.dataset.n === 'pw') { if (b.getAttribute('aria-label') !== '+') S.pw[S.pt] = v; } else if (b.dataset.n) S[b.dataset.n] = v;
     return render();
   }
-  if (b.dataset.m) { S.open = ''; if (b.dataset.m === '0') S.setting = true; }
+  if (b.id === 'edit') S.open = '';
+  else if (b.dataset.m) { S.open = ''; if (b.dataset.m === '0') S.setting = true; }
   else if (b.dataset.p) { if (b.dataset.p === 'eraser' && b.dataset.i !== '2') S.er = +b.dataset.i; else S.open = ''; }
-  else { const k = b.dataset.b; if (COLOR.includes(k)) { S.tool = k; S.open = (POP[k] || k === 'pen') && S.open !== k ? k : ''; } else S.open = ['menu', 'bg', 'map'].includes(k) && S.open !== k ? k : ''; }
+  else { const k = b.dataset.b; if (COLOR.includes(k)) { S.tool = k; S.open = (POP[k] || k === 'pen') && S.open !== k ? k : ''; } else S.open = ['menu', 'bg', 'map', 'more'].includes(k) && S.open !== k ? k : ''; }
   render();
 });
 $('#stage').addEventListener('pointerdown', e => {
-  const b = e.target.closest('.c, .mi, .pb, #cls'); if (!b || e.button) return;
+  const b = e.target.closest('.c, .mi, .pb, #cls, #edit'); if (!b || e.button) return;
   all('.rp', b).forEach(r => r.remove());
   const box = document.createElement('span'), dot = document.createElement('i'); box.className = 'rp'; box.append(dot); b.append(box); b.classList.add('press');
   const q = box.getBoundingClientRect(), k = q.width / box.offsetWidth, w = box.offsetWidth, h = box.offsetHeight;
@@ -403,7 +449,7 @@ $('#stage').addEventListener('pointerdown', e => {
     grow.finished.catch(() => {}).then(() => box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: still ? 0 : 200 * slow }).finished).catch(() => {}).then(() => box.remove()); };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
 });
-all('.seg').forEach(s => s.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = s.dataset.k; S[k] = k === 'on' || k === 'mark' ? +b.dataset.v : b.dataset.v; render(); }));
+all('.seg').forEach(s => s.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = s.dataset.k; S[k] = k === 'on' || k === 'mark' ? +b.dataset.v : b.dataset.v; if (k === 'bar') { S.open = ''; if (COLOR.indexOf(S.tool) > 2) S.tool = 'pen'; } render(); }));
 $('#slow').addEventListener('click', e => { const v = $('#stage').classList.toggle('slow'); e.currentTarget.setAttribute('aria-pressed', v); });
 addEventListener('keydown', e => { if (e.key === 'Tab') document.documentElement.classList.add('kbd'); }, true);
 addEventListener('pointerdown', () => document.documentElement.classList.remove('kbd'), true);
@@ -420,7 +466,7 @@ const cntJ = SHORT.filter(r => r[2]).length, cntE = SHORT.filter(r => r[3]).leng
 $('#sum').textContent = `共 ${cntJ + cntE} 個名稱超出寬度上限（日文 ${cntJ} 個、英文 ${cntE} 個），開啟「標示超出上限的名稱」後以黃底顯示。短名稱依 PM 文案表，T04 待 PM 確認。點選「位置」可於畫面中定位。畫筆、背景與畫布導覽選單的名稱皆未超出上限，未列入本表。`;
 $('#tb').addEventListener('click', e => {
   const b = e.target.closest('.go'); if (!b) return; const r = SHORT[b.dataset.r];
-  S.on = 1; S.setting = false; if (S.lang === 'zh' || !r[2 + LI()]) S.lang = r[2] ? 'ja' : 'en';
+  S.on = 1; S.bar = 'std'; S.setting = false; if (S.lang === 'zh' || !r[2 + LI()]) S.lang = r[2] ? 'ja' : 'en';
   S.open = r[5] || ''; if (r[5]) S.tool = r[5]; render();
   VIEW.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   const c = $(`#stage .c[data-b="${r[1]}"]`); c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit');
