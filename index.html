@@ -14,7 +14,8 @@
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: #eceef2; color: #1f2328; font: 16px/1.55 "Noto Sans TC", "PingFang TC", sans-serif; overflow-x: clip; }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
-button:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+button:focus-visible { outline: none; }
+.kbd button:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; } /* 只在用 Tab 移動時顯示 */
 .wrap { max-width: 1440px; margin: 0 auto; padding: 24px 16px 48px; }
 h1 { margin: 0; font-size: clamp(24px, 3vw, 32px); line-height: 1.2; font-weight: 700; }
 .wrap > p { margin: 8px 0 16px; color: #4b5260; max-width: 90ch; }
@@ -137,7 +138,7 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 .pc[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--primary); }
 .pz { left: 148px; width: 28px; height: 28px; border-radius: 50%; background: none; }
 .pz i { position: absolute; inset: 0; margin: auto; border-radius: 50%; background: #898989; }
-.pz[aria-pressed=true] i { background: var(--text); box-shadow: 0 0 0 1px #fff, 0 0 0 2px var(--text); }
+.pz[aria-pressed=true] i { background: var(--text); box-shadow: 0 0 0 1.4px #fff, 0 0 0 2.6px var(--text); }
 .pt { height: 60px; border-radius: 4px; background: none; }
 .on .pt { height: 72px; }
 .pt i { position: absolute; left: 50%; top: 0; width: 40px; height: 40px; margin-left: -20px; background: url(assets/menus.svg) 0 -80px / 600px 130px no-repeat; }
@@ -379,6 +380,8 @@ $('#stage').addEventListener('pointerdown', e => {
 });
 all('.seg').forEach(s => s.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = s.dataset.k; S[k] = k === 'on' || k === 'mark' ? +b.dataset.v : b.dataset.v; render(); }));
 $('#slow').addEventListener('click', e => { const v = $('#stage').classList.toggle('slow'); e.currentTarget.setAttribute('aria-pressed', v); });
+addEventListener('keydown', e => { if (e.key === 'Tab') document.documentElement.classList.add('kbd'); }, true);
+addEventListener('pointerdown', () => document.documentElement.classList.remove('kbd'), true);
 const full = v => { document.body.classList.toggle('full', v); fit(); };
 $('#full').addEventListener('click', () => { const r = VIEW.requestFullscreen?.(); r ? r.catch(() => full(true)) : full(true); });
 addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (document.body.classList.contains('full')) return full(false); S.setting = false; S.open = ''; render(); });
