@@ -49,7 +49,7 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 #paste { padding: 0 10px; }
 #main { left: 959px; transform: translateX(-50%); padding: 0 24px; }
 #right { right: 18px; }
-.on .bar { top: 976px; height: 84px; gap: 0; padding: 0 16px; }
+.on .bar { gap: 0; padding: 0 16px; }
 .on #paste { padding: 0 12px; }
 .on #main { padding: 0 16px; }
 .c { position: relative; flex: none; width: 60px; height: 100%; transition-property: width; transition-duration: var(--d); }
@@ -57,13 +57,20 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 .c.num { width: 108px; }
 .on .c { width: 72px; }
 .on .c.num { width: 108px; }
+/* 標籤開關時白色底同尺寸：左 313、貼上 80、中央 632、右 553、自訂 406，高 80 */
+.fit #paste { padding: 0 6px; }
+.fit #main { padding: 0 18.5px; }
+.fit #right { padding: 0 14px; }
+.fit .bar .c:not(.num) { width: 68px; }
+.fit #main .color { width: 85px; }
+.fit #cbar .color { width: 76px; }
 .dv { position: relative; flex: none; width: 25px; transition-property: width; transition-duration: var(--d); }
 .on .dv { width: 9px; }
 .dv::after { content: ""; position: absolute; left: 50%; top: 15px; width: 1px; height: 50px; background: var(--sep); transition: top var(--d) var(--e), height var(--d) var(--e); }
-.on .dv::after { top: 22px; height: 40px; }
+.on .dv::after { top: 20px; height: 40px; }
 .i { position: absolute; left: 50%; top: 40px; width: 48px; height: 48px; margin: -24px; background: url(assets/icons.svg?v=582107) 0 0 / 1280px 512px no-repeat; border-radius: 50%; transform: scale(1.25); transition-property: transform, top; transition-duration: var(--d); }
 .color .i { transform: scale(1.667); border-radius: 0; }
-.on .c .i { top: 31px; transform: none; }
+.on .c .i { top: 29px; transform: none; }
 /* 狀態照元件 icon-btn：hover 是黑 10% 正圓，按下是從手指位置擴散的同色漣漪；彩色主工具原元件沒有按下樣式，沿用同一種 */
 @media (hover: hover) {
   .bar .c:not(.color):not(.num):not(.sel):not(.press):hover .i, #eraser .c:not(.sel):not(.press):hover .i { background-color: rgba(0,0,0,.1); }
@@ -74,7 +81,7 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 .rp { position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; border-radius: 50%; transform: translate(-50%,-50%); overflow: hidden; pointer-events: none; }
 .rp i { position: absolute; border-radius: 50%; background: rgba(0,0,0,.1); }
 .color .rp { width: 80px; height: 80px; }
-.on .bar .rp { top: 31px; width: 48px; height: 48px; }
+.on .bar .rp { top: 29px; width: 48px; height: 48px; }
 .on .bar .color .rp { width: 60px; height: 60px; }
 .c.num .rp, .on .bar .num .rp { width: 108px; height: 40px; border-radius: 20px; }
 .pop:not(#eraser) .c .rp { width: 72px; height: 72px; }
@@ -82,12 +89,14 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 .on #eraser .c .rp { top: 30px; }
 #menu .rp, #cls .rp, #edit .rp { left: 0; top: 0; width: 100%; height: 100%; border-radius: inherit; transform: none; }
 .num .i { background: #f1f1f1; width: 108px; height: 40px; margin: -20px -54px; border-radius: 20px; transform: none; font: 24px/40px Roboto, sans-serif; text-align: center; }
-.l { position: absolute; left: 50%; top: 57px; max-width: 64px; transform: translate(-50%, 8px); opacity: 0; font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity calc(var(--d)*.5) linear, transform var(--d) var(--e); }
+.l { position: absolute; left: 50%; top: 55px; max-width: 64px; transform: translate(-50%, 8px); opacity: 0; font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity calc(var(--d)*.5) linear, transform var(--d) var(--e); }
 .num .l { max-width: 108px; }
 .on .l { opacity: 1; transform: translate(-50%, 0); transition-delay: calc(var(--d)*.35), calc(var(--d)*.2); }
 /* 早期探討方案，尺寸取自 Figma「1. 方案探討」 */
 .wide .bar .l { max-width: none; }
 .two .bar { top: 960px; height: 100px; }
+.two .bar .c .i, .stage.two .bar .rp { top: 31px; }
+.two .bar .l { top: 57px; }
 .two .bar .l { max-width: 72px; white-space: pre; text-align: center; }
 .two .dv::after { top: 30px; }
 .stage.two .bar .color::after { top: 96px; }
@@ -98,7 +107,6 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 .hl { display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; box-shadow: 0 0 0 1px #b8ab2e; }
 .color::after { content: ""; position: absolute; left: 50%; top: 76px; width: 60px; height: 4px; margin-left: -30px; border-radius: 4px; background: var(--primary); opacity: 0; transition: top var(--d) var(--e), width var(--d) var(--e), margin var(--d) var(--e), height var(--d) var(--e); }
 .color.sel::after { opacity: 1; }
-.on .color::after { top: 80px; }
 
 .pop { position: absolute; background: #fff; border-radius: 16px; box-shadow: 0 5px 10px rgba(0,0,0,.1); opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity 160ms, transform 200ms var(--e), visibility 0s 160ms, left var(--d) var(--e), bottom var(--d) var(--e), width var(--d) var(--e), height var(--d) var(--e), border-radius var(--d); }
 .pop.open { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
@@ -110,6 +118,7 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 /* 自訂工具列與更多選單，尺寸取自 Figma 3-5 */
 #cbar { left: 960px; transform: translateX(-50%); padding: 0 12px; gap: 0; display: none; }
 .on #cbar { padding: 0 12px; }
+.fit #cbar { padding: 0 14px; }
 .cus #cbar { display: flex; }
 .cus #main { display: none; }
 #cbar .dv { width: 17px; }
@@ -340,22 +349,23 @@ function label(el, t, max) {
   const v = t == null ? '（缺字串）' : max ? middle(t, max) : t;
   el.textContent = v; el.classList.toggle('miss', t == null); el.classList.toggle('cut', t != null && v !== t);
 }
-const cw = k => k === 'num' ? 108 : k === 'drag' ? 64 : isWide() && NAME[k]?.[LI()] ? Math.max(72, Math.ceil(textW(NAME[k][LI()])) + 8) : 72; // 標籤開啟時每格的寬度
+const isFit = () => S.on && !isTwo() && !isWide(); // 白色底與標籤關閉時同尺寸
+const cw = k => k === 'num' ? 108 : k === 'drag' ? 64 : isFit() ? COLOR.includes(k) ? S.bar === 'cus' ? 76 : 85 : 68 : isWide() && NAME[k]?.[LI()] ? Math.max(72, Math.ceil(textW(NAME[k][LI()])) + 8) : 72; // 標籤開啟時每格的寬度
 const textW = t => { meas.font = `12px ${getComputedStyle($('#stage')).fontFamily}`; return meas.measureText(t).width; };
 const sum = a => a.reduce((n, k) => n + cw(k), 0);
 const mid = i => { // 主工具的中心
   if (!S.on) return S.bar === 'cus' ? 866 + i * 84 : 707 + i * 84;
-  const ks = S.bar === 'cus' ? COLOR.slice(0, 3) : COLOR, x = S.bar === 'cus' ? 960 - (sum(ks) + 178) / 2 + 85 : 959 - (sum(ks) + 32) / 2 + 16;
+  const ks = S.bar === 'cus' ? COLOR.slice(0, 3) : COLOR, x = S.bar === 'cus' ? 960 - (sum(ks) + 178) / 2 + (isFit() ? 87 : 85) : 959 - (sum(ks) + 32) / 2 + 16;
   return x + sum(ks.slice(0, i)) + cw(ks[i]) / 2;
 };
 const midMore = () => S.on ? 960 + (sum(COLOR.slice(0, 3)) + 178) / 2 - 48 : 1121;
-const midBg = () => S.on ? 1902 - 16 - sum(['map', 'add', 'num', 'prev']) - 9 - cw('bg') / 2 : 1523;
-const bot = (v = 124) => S.on ? v + (isTwo() ? 16 : 0) : 116; // 選單離畫面底部的距離
+const midBg = () => S.on ? 1902 - (isFit() ? 14 : 16) - sum(['map', 'add', 'num', 'prev']) - 9 - cw('bg') / 2 : 1523;
+const bot = (v = 120) => S.on ? v + (isTwo() ? 20 : 0) : 116; // 選單離畫面底部的距離
 const icon = (el, k, i, sel) => { const g = gg(k, i); if (g) el.style.backgroundPosition = 48 - 48 * g + 'px 0'; else pos(el, ...POP[k].at(i, sel)); };
 function more() {
   const on = S.on, li = LI(), el = $('#more'), n = on ? 7 : 5, w = on ? 100 : 80, h = on ? 80 : 72, x0 = on ? 16 : 24;
   el.classList.toggle('open', S.open === 'more');
-  Object.assign(el.style, { left: midMore() - (on ? 366 : 220) + 'px', bottom: bot(120) + 'px', width: (on ? 732 : 440) + 'px', height: (on ? 747 : 848) + 'px' });
+  Object.assign(el.style, { left: midMore() - (on ? 366 : 220) + 'px', bottom: bot(116) + 'px', width: (on ? 732 : 440) + 'px', height: (on ? 747 : 848) + 'px' });
   $('#edit').textContent = EDIT[li] ?? '（缺字串）'; $('#edit').style.top = (on ? 20 : 24) + 'px';
   const lines = all('.ln', el), heads = all('.hd', el), cs = all('.c', el); let y = on ? 92 : 96, j = 0;
   MORE.forEach(([k, a], s) => {
@@ -370,7 +380,7 @@ function more() {
 }
 function render() {
   const st = $('#stage'), n = S.on ? 'on' : 'off';
-  st.dataset.lang = S.lang; st.classList.toggle('on', !!S.on); st.classList.toggle('setting', S.setting); st.classList.toggle('cus', S.bar === 'cus'); st.classList.toggle('two', isTwo()); st.classList.toggle('wide', isWide());
+  st.dataset.lang = S.lang; st.classList.toggle('on', !!S.on); st.classList.toggle('setting', S.setting); st.classList.toggle('cus', S.bar === 'cus'); st.classList.toggle('two', isTwo()); st.classList.toggle('wide', isWide()); st.classList.toggle('fit', isFit());
   meas.font = `12px ${getComputedStyle(st).fontFamily}`;
   all('.bar .c').forEach(c => {
     const k = c.dataset.b, color = COLOR.includes(k), sel = color ? S.tool === k : S.open === k;
