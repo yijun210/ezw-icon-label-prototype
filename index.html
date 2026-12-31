@@ -136,16 +136,48 @@ body.full .view { position: fixed; inset: 0; z-index: 9; }
 .on .side .l { top: 50px; }
 .menuopen #tl { opacity: 0; visibility: hidden; } /* 主選單展開時收起左側，照直式稿 3.8.1 */
 .tall #dlg { left: 76px; top: 584px; }
-/* 分割 960 × 1080：所有按鈕、選單與間距整組縮成 85%，以下座標為縮小前（舞台 1129.4 × 1270.6） */
-.view.half { width: min(100%, 780px); aspect-ratio: 8/9; }
-.half .stage { width: 1129.4px; height: 1270.6px; }
+/* 分割 1920 × 1080：左白板 1000、分隔 16、右 AI Quiz 904。白板側的按鈕、選單與間距整組縮成 85%，AI Quiz 不縮 */
+.view.half { width: 100%; aspect-ratio: 16/9; }
+.half .stage { width: calc(1920px/.85); height: calc(1080px/.85); }
+#quiz { display: none; position: absolute; left: calc(1000px/.85); top: 0; width: calc(920px/.85); height: 100%; background: #fff url(assets/quiz.webp?v=b5888e) right / calc(904px/.85) 100% no-repeat; }
+.half #quiz { display: block; }
+.half #scrim { right: calc(920px/.85); } /* 遮罩只蓋白板，同自訂工具列的分割定案 */
 .half .bar:not(.side) { top: 1170.6px; }
-.half #tp { left: 849.4px; }
-.half #tr { right: 26px; }
-.half .on #tr { right: 16px; }
-.half #dlg { left: 100.7px; top: 259px; }
-.half #main, .half .cus4 #cbar { left: 472.7px; }
-.half #cbar { left: 564.7px; }
+.half #tr { right: calc(942px/.85); }
+.half .on #tr { right: calc(934px/.85); }
+.half #dlg { left: calc(106px/.85); top: 259px; }
+.half #main, .half .cus4 #cbar { left: calc(422px/.85); }
+.half #cbar { left: calc(500px/.85); }
+/* 底部工具列取整數，以下數字都是縮小後的實際 px。寬：預設 536、自訂 346、滿 4 個 574、頁碼列 224 */
+.half #tp { left: calc(762px/.85); }
+.half .stage:not(.on) #tp { padding: 0 calc(12px/.85); gap: calc(3px/.85); }
+.half .stage:not(.on) #tp .c:not(.num) { width: calc(51px/.85); }
+.half .on #tp { padding: 0 calc(8px/.85); }
+.half .on #tp .c:not(.num) { width: calc(58px/.85); }
+.half #tp .c.num { width: calc(92px/.85); }
+.half .stage:not(.on) #main { padding: 0 calc(18px/.85); gap: calc(4px/.85); }
+.half .stage:not(.on) .bar .color { width: calc(68px/.85); }
+.half .on #main { padding: 0 calc(16px/.85); }
+.half .on #main .color { width: calc(72px/.85); }
+.half .stage:not(.on) #cbar { padding: 0 calc(10px/.85); }
+.half .stage:not(.on) #cbar .c[data-b=drag] { width: calc(34px/.85); }
+.half .stage:not(.on) #cbar .dv { width: calc(14px/.85); }
+.half .stage:not(.on) #cbar .color + .color { margin-left: calc(4px/.85); }
+.half .stage:not(.on) #cbar .c4.c, .half .stage:not(.on) #cbar .c[data-b=more] { width: calc(52px/.85); }
+.half .stage:not(.on) #cbar .c.c4 + .c.c4 { margin-left: calc(2px/.85); }
+.half .on #cbar { padding: 0 calc(13px/.85); }
+.half .on.cus4 #cbar { padding: 0 calc(10px/.85); }
+.half .on #cbar .c[data-b=drag] { width: calc(54px/.85); }
+.half .on #cbar .dv { width: calc(8px/.85); }
+.half .on #cbar .color { width: calc(64px/.85); }
+.half .on.cus4 #cbar .color { width: calc(62px/.85); }
+.half .on #cbar .c4.c, .half .on #cbar .c[data-b=more] { width: calc(58px/.85); }
+.half .on .bar .l { font-size: calc(10px/.85); line-height: calc(14px/.85); }
+.half .on .bar:not(.side) .l { top: calc(46px/.85); }
+.half .on .bar .c:not(.num) .l { max-width: calc(54px/.85); }
+.half .on .bar:not(.side) .c .i { top: calc(24px/.85); }
+.half .on .bar .color .i { transform: scale(.9804); }
+.half .on .bar .color::after { top: calc(63px/.85); width: calc(50px/.85); margin-left: calc(-25px/.85); height: calc(3px/.85); }
 @media (min-width: 900px) and (min-height: 640px) { .ctl.stick { position: sticky; top: 0; z-index: 8; padding: 10px 0; background: #eceef2; } }
 .miss { color: var(--hint); }
 /* 標註用，不是產品樣式 */
@@ -314,7 +346,7 @@ td .go:hover { box-shadow: inset 0 0 0 2px var(--primary); }
   </div>
   <p id="note" aria-live="polite"></p>
   <div class="view" id="view"><div class="stage" id="stage"></div></div>
-  <ul class="notes sm"><li>設定頁的日文、英文為暫譯。</li><li>直式依現有直式稿，未包含「簡報」與「貼上」。</li><li>分割以視窗 960 × 1080 示範，按鈕、工具列、選單與間距整組縮成 85%，工具不需捲動。</li><li>未提供選單的按鈕僅示範點按狀態。</li><li>自訂工具列為預覽，點選「編輯」可展開選單，不含編輯流程；放上工具列的名稱若過長且尚無短名稱，會省略中間文字。</li></ul>
+  <ul class="notes sm"><li>設定頁的日文、英文為暫譯。</li><li>直式依現有直式稿，未包含「簡報」與「貼上」。</li><li>分割以 1920 × 1080 示範，左側為白板、右側為 AI Quiz（僅示意）。白板側的按鈕、工具列、選單與間距整組縮成 85%，工具不需捲動。</li><li>未提供選單的按鈕僅示範點按狀態。</li><li>自訂工具列為預覽，點選「編輯」可展開選單，不含編輯流程；放上工具列的名稱若過長且尚無短名稱，會省略中間文字。</li></ul>
   <h2 class="t">短名稱對照</h2>
   <ul class="notes" id="sum"></ul>
   <table><thead><tr><th>ID</th><th>日文</th><th>英文</th><th>位置</th></tr></thead><tbody id="tb"></tbody></table>
@@ -377,7 +409,7 @@ const LINE = ['menu','rec','invite','present','paste','undo','redo','bg','prev',
 const S = { dir: 'wide', theme: 'light', mark: 0, on: 1, bar: 'std', lang: 'ja', name: 'short', tool: 'pen', open: '', er: 1, pen: 0, pz: 3, pt: 0, pw: [23, 5], pm: false, zoom: 75, setting: false };
 const LI = () => ['ja','en','zh','de','fr','ru'].indexOf(S.lang);
 const tall = () => S.dir !== 'wide'; // 直式與分割：兩側按鈕收到畫面左右
-const half = () => S.dir === 'half', HW = 960 / .85, HH = 1080 / .85; // 分割：整組縮成 85%，舞台先放大再縮回 960 × 1080
+const half = () => S.dir === 'half', HW = 1000 / .85, HH = 1080 / .85; // 分割：白板寬 1000，整組縮成 85%，舞台先放大再縮回 1920 × 1080
 const isEU = () => LI() > 2, rawOf = x => (Array.isArray(x) ? x : NAME[x])[LI()], fullOf = x => rawOf(x)?.split('|')[0];
 const shortOf = x => isEU() ? rawOf(x)?.split('|')[1] : LI() < 2 && typeof x === 'string' ? SHORT.find(r => r[1] === x)?.[2 + LI()] : null;
 const TWO = {};
@@ -388,7 +420,7 @@ const pos = (el, c, r, pad = 8) => { el.style.backgroundPosition = `${-c * 64 - 
 const cell = (k, cls = '') => `<button class="c ${cls}" data-b="${k}"><span class="i">${k === 'num' ? '1/1' : ''}</span><span class="l"></span></button>`, dv = '<span class="dv"></span>';
 const cells = (s, cls) => s.split(' ').map(k => k === '|' ? dv : cell(k, k === 'num' ? 'num' : cls)).join('');
 
-$('#stage').innerHTML = `<div id="scrim"></div>
+$('#stage').innerHTML = `<div id="quiz"></div><div id="scrim"></div>
 <div class="left"><div class="bar">${cells('menu | rec invite present')}</div><div class="bar" id="paste">${cell('paste')}</div></div>
 <div class="bar" id="main">${cells(COLOR.join(' '), 'color')}</div>
 <div class="bar" id="cbar">${cell('drag', 'xx')}${dv}${cells('select pen eraser', 'color')}<span class="dv c4"></span>${Object.keys(ON_BAR).map(k => cell(k, 'c4')).join('')}${dv}${cell('more', 'xx')}</div>
@@ -424,16 +456,17 @@ const isFit = () => S.on && !isTwo() && !isWide(); // 白色底與標籤關閉�
 const cw = k => k === 'num' ? 108 : k === 'drag' ? 64 : isFit() ? COLOR.includes(k) ? isFull() ? 72 : isCus() ? 76 : 85 : 68 : isWide() && NAME[k]?.[LI()] ? Math.max(72, Math.ceil(textW(NAME[k][LI()])) + 8) : 72; // 標籤開啟時每格的寬度
 const textW = t => { meas.font = `12px ${getComputedStyle($('#stage')).fontFamily}`; return meas.measureText(t).width; };
 const sum = a => a.reduce((n, k) => n + cw(k), 0);
-const midX = () => half() ? 472.7 : tall() ? 452 : 959; // 主工具列的中心
+const midX = () => half() ? 422 / .85 : tall() ? 452 : 959; // 主工具列的中心
 const inTall = (x, w) => tall() ? Math.max(116, Math.min(x, (half() ? HW - 115 : 973) - w)) : x; // 直式選單避開左右兩側按鈕
 const mid = i => { // 主工具的中心
+  if (half()) return (isFull() ? S.on ? 238 + i * 62 : 227 + i * 72 : isCus() ? S.on ? 434 + i * 64 : 419 + i * 72 : 206 + i * 72) / .85; // 整數座標，實際 px
   if (!S.on) return (isFull() ? midC() - 228.5 : isCus() ? midC() - 94 : midX() - 252) + i * 84;
   const ks = isCus() ? COLOR.slice(0, 3) : COLOR, x = isCus() ? midC() - cusW() / 2 + (isFit() ? 87 : 85) : midX() - (sum(ks) + 32) / 2 + 16;
   return x + sum(ks.slice(0, i)) + cw(ks[i]) / 2;
 };
-const midC = () => half() ? isFull() ? 472.7 : 564.7 : tall() ? isFull() ? 452 : 540 : 960;
+const midC = () => half() ? (isFull() ? 422 : 500) / .85 : tall() ? isFull() ? 452 : 540 : 960;
 const cusW = () => sum(COLOR.slice(0, 3)) + 178 + (isFull() ? sum(Object.keys(ON_BAR)) + 9 : 0); // 標籤開啟時自訂工具列的寬度
-const midMore = () => S.on ? midC() + cusW() / 2 - 48 : midC() + (isFull() ? 295.5 : 161);
+const midMore = () => half() ? (isFull() ? S.on ? 670 : 673 : S.on ? 631 : 637) / .85 : S.on ? midC() + cusW() / 2 - 48 : midC() + (isFull() ? 295.5 : 161);
 const midBg = () => S.on ? 1902 - (isFit() ? 14 : 16) - sum(['map', 'add', 'num', 'prev']) - 9 - cw('bg') / 2 : 1523;
 const bot = (v = 120) => S.on ? v + (isTwo() ? 20 : 0) : 116; // 選單離畫面底部的距離
 const icon = (el, k, i, sel) => { const g = gg(k, i); if (g) el.style.backgroundPosition = 48 - 48 * g + 'px 0'; else pos(el, ...POP[k].at(i, sel)); };
@@ -457,7 +490,7 @@ function more() {
 let wasSet = false;
 function render() {
   const st = $('#stage'), n = S.on ? 'on' : 'off';
-  VIEW.classList.toggle('tall', tall()); VIEW.classList.toggle('half', half()); $('.ctl').classList.toggle('stick', tall()); st.classList.toggle('menuopen', S.open === 'menu'); st.dataset.lang = S.lang; st.classList.toggle('dark', S.theme === 'dark'); st.classList.toggle('on', !!S.on); st.classList.toggle('setting', S.setting); st.classList.toggle('cus', isCus()); st.classList.toggle('cus4', isFull()); st.classList.toggle('two', isTwo()); st.classList.toggle('wide', isWide()); st.classList.toggle('fit', isFit());
+  VIEW.classList.toggle('tall', tall()); VIEW.classList.toggle('half', half()); $('.ctl').classList.toggle('stick', tall() && !half()); st.classList.toggle('menuopen', S.open === 'menu'); st.dataset.lang = S.lang; st.classList.toggle('dark', S.theme === 'dark'); st.classList.toggle('on', !!S.on); st.classList.toggle('setting', S.setting); st.classList.toggle('cus', isCus()); st.classList.toggle('cus4', isFull()); st.classList.toggle('two', isTwo()); st.classList.toggle('wide', isWide()); st.classList.toggle('fit', isFit());
   meas.font = `12px ${getComputedStyle(st).fontFamily}`;
   all('.bar .c').forEach(c => {
     const k = c.dataset.b, color = COLOR.includes(k), sel = color ? S.tool === k : S.open === k;
@@ -491,7 +524,7 @@ function render() {
   $('#sw i').classList.toggle('y', !!S.on); $('#sw').setAttribute('aria-checked', !!S.on);
   all('.seg').forEach(s => all('button', s).forEach(b => { const eu = s.dataset.k === 'name' && (isEU() || tall()); b.setAttribute('aria-pressed', (eu && S.name !== 'long' ? 'short' : String(S[s.dataset.k])) === b.dataset.v); if (['name', 'mark'].includes(s.dataset.k)) b.disabled = !S.on || S.lang === 'zh' || eu && ['two', 'wide'].includes(b.dataset.v); }));
   document.body.classList.toggle('mark', !!S.mark);
-  if (tall() && S.setting !== wasSet && !document.fullscreenElement && !document.body.classList.contains('full')) (S.setting ? $('#dlg') : VIEW).scrollIntoView({ block: S.setting ? 'center' : 'end' });
+  if (tall() && !half() && S.setting !== wasSet && !document.fullscreenElement && !document.body.classList.contains('full')) (S.setting ? $('#dlg') : VIEW).scrollIntoView({ block: S.setting ? 'center' : 'end' });
   wasSet = S.setting;
   const cut = all('.bar .l.long').filter(l => l.offsetParent).length, hint = S.mark ? `工具列有 ${cut} 個名稱超出寬度上限（黃底標示）` : `工具列有 ${cut} 個名稱超出寬度上限`;
   $('#note').textContent = !S.on ? '標籤關閉：維持現況，僅顯示圖示。' : S.lang === 'zh' ? '中文名稱皆未超出寬度上限。' : `${hint}，改用短名稱。`;
@@ -518,14 +551,14 @@ function menus() {
   all('#bgm .gb:not(.gp)').forEach((b, i) => { at(b, { left: 32 + i % 5 * 56, top: (on ? 60 : 24) + Math.floor(i / 5) * 48 }); b.setAttribute('aria-label', '底圖樣式 ' + (i + 1)); });
   at($('#gh'), { left: 32, top: on ? 168 : 132, width: 264, height: 1 });
   all('#bgm .gc, #bgm .gp').forEach((b, i) => { at(b, { left: 32 + i % 5 * 56, top: (on ? 220 : 153) + Math.floor(i / 5) * 56 }); b.setAttribute('aria-label', BGC[i]); });
-  const mm = $('#mapm'), vw = Math.min(426, (half() ? 107 : tall() ? 117 : 213) * 75 / S.zoom), vh = Math.min(240, (tall() && !half() ? 208 : 120) * 75 / S.zoom); mm.classList.toggle('open', S.open === 'map');
+  const mm = $('#mapm'), vw = Math.min(426, (half() ? 111 : tall() ? 117 : 213) * 75 / S.zoom), vh = Math.min(240, (tall() && !half() ? 208 : 120) * 75 / S.zoom); mm.classList.toggle('open', S.open === 'map');
   at(mm, { left: half() ? HW - 595 : tall() ? 493 : 1424, bottom: tall() ? 124 : bot(), width: 479, height: on ? 362 : 356 });
   at($('#mv i'), { left: 203 - vw / 2, top: (tall() ? 120 : 136) - vh / 2, width: vw, height: vh }); $('#mp').textContent = S.zoom + '%'; at($('#mp'), { top: on ? 280 : 286 });
   all('.mz').forEach((b, i) => { const m = MAPB[i]; at(b, { left: on ? m[3] : m[5], top: 280, width: on ? m[4] : 60, height: on ? 66 : 60 }); const x = li < 3 ? m : { [li]: EU_MAP[i][li - 3] }, [f, s] = x[li].split('|'); label(b.children[1], S.name !== 'long' && s || f, m[4] - 4); b.children[1].classList.toggle('long', !!s); b.setAttribute('aria-label', f); });
   $('#gi').textContent = BT.img[li] ?? '（缺字串）'; at($('#gi'), { top: on ? 348 : 281 });
 }
 
-const fit = () => { const [w, h] = half() ? [HW, HH] : tall() ? [1080, 1920] : [1920, 1080]; $('#stage').style.transform = `translate(-50%,-50%) scale(${Math.min(VIEW.clientWidth / w, VIEW.clientHeight / h)})`; };
+const fit = () => { const [w, h] = half() ? [1920 / .85, HH] : tall() ? [1080, 1920] : [1920, 1080]; $('#stage').style.transform = `translate(-50%,-50%) scale(${Math.min(VIEW.clientWidth / w, VIEW.clientHeight / h)})`; };
 const fitObs = new ResizeObserver(fit); fitObs.observe(VIEW);
 $('#stage').addEventListener('click', e => {
   const b = e.target.closest('button');
